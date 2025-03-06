@@ -1,0 +1,161 @@
+/* 🔹 Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+/* 🔹 Navbar Styles */
+.custom-navbar {
+  background-color: #007bff; /* ✅ Livelier, Brighter Blue */
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+/* ✅ Navbar Links Now White for Visibility */
+.custom-navbar .nav-link {
+  color: white !important;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0 20px;
+}
+
+.custom-navbar .nav-link:hover {
+  text-decoration: underline;
+}
+
+/* 🔹 Signup Page - Background Image */
+.signup-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: url('../signup-image.jpg') no-repeat center center/cover;
+  position: relative;
+  padding-top: 100px; /* ✅ Prevents navbar overlap */
+}
+
+/* ✅ Overlay for Fading Effect */
+.signup-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4); /* ✅ Soft fade effect */
+}
+
+/* 🔹 Signup Form Container */
+.signup-form-container {
+  background: white;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  width: 90%;
+  max-width: 600px;
+  position: relative;
+  z-index: 1;
+}
+
+/* 🔹 Signup Title */
+.signup-title {
+  font-size: 28px;
+  font-weight: bold;
+  font-family: "Poppins", sans-serif;
+  margin-bottom: 20px;
+}
+
+/* 🔹 Form Fields */
+.signup-form-container input,
+.signup-form-container select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 50px;
+  font-size: 16px;
+  font-family: "Poppins", sans-serif;
+}
+
+/* 🔹 Phone Input Styling */
+.phone-input {
+  width: 100% !important;
+  margin-bottom: 8px;
+  border-radius: 50px !important;
+}
+
+/* 🔹 Password Visibility Toggle */
+.password-container {
+  position: relative;
+}
+
+.password-container input {
+  padding-right: 40px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* 🔹 Role Dropdown */
+.role-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 10px 0;
+}
+
+.role-container select {
+  margin-top: 5px;
+}
+
+/* 🔹 Signup Button */
+.signup-btn {
+  width: 100%;
+  padding: 15px;
+  background-color: #ffcc00; /* ✅ Yellow */
+  border: none;
+  font-size: 18px;
+  font-weight: bold;
+  color: black;
+  border-radius: 50px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.3s ease-in-out;
+}
+
+.signup-btn:hover {
+  background-color: #e6b800;
+  transform: scale(1.05);
+}
+
+/* 🔹 Already Have an Account? */
+.already-have-account {
+  margin-top: 15px;
+}
+
+.already-have-account p {
+  font-size: 16px;
+}
+
+.already-have-account a {
+  color: #007bff;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.already-have-account a:hover {
+  text-decoration: underline;
+}

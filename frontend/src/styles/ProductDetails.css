@@ -1,0 +1,144 @@
+/* 🔹 MAIN CONTAINER - BLUE BACKGROUND */
+body {
+  background: linear-gradient(135deg, #0088A9, #006D8F); /* Matches sidebar & navbar */
+  padding: 20px;
+}
+
+/* 🔹 PRODUCT DETAILS CONTAINER */
+.product-container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+  text-align: center;
+}
+
+/* 🔹 BACK BUTTON */
+.back-btn {
+  display: inline-block;
+  background: #0088A9;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  margin-bottom: 20px;
+  transition: background 0.3s;
+}
+
+.back-btn:hover {
+  background: #006D8F;
+  text-decoration: none;
+}
+
+/* 🔹 PRODUCT TITLE */
+.product-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+/* 🔹 PRODUCT IMAGE */
+.product-image {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+/* 🔹 PRODUCT INFO CONTAINER */
+.product-info {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* 🔹 INFO BOX */
+.info-box {
+  flex: 1;
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+/* 🔹 PRODUCT DESCRIPTION */
+.product-description {
+  text-align: justify;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #555;
+}
+
+/* 🔹 PRICE */
+.product-price {
+  font-size: 22px;
+  font-weight: bold;
+  color: #28a745;
+}
+
+/* 🔹 ADD TO CART & REVIEW BUTTONS */
+.product-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.btn-primary,
+.btn-success {
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 8px;
+  transition: transform 0.2s ease-in-out;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+  transform: scale(1.05);
+}
+
+/* 🔹 REVIEWS SECTION */
+.reviews-container {
+  margin-top: 30px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+
+/* 🔹 REVIEW LIST */
+.review-item {
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* 🔹 STARS */
+.rating-stars {
+  color: #FFD700;
+  font-size: 18px;
+}
+
+/* 🔹 REVIEW MODAL */
+.modal-content {
+  border-radius: 10px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+}

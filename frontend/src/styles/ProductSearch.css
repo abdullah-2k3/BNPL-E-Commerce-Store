@@ -1,0 +1,13 @@
+.star {
+    color: #FFD700; /* Gold color for stars */
+    font-size: 1.2em;
+    margin-right: 2px;
+  }
+  .card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  

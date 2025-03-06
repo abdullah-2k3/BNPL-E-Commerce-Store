@@ -1,0 +1,110 @@
+/* 🔹 Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600&family=Montserrat:wght@300;400;600&display=swap');
+
+/* 🔹 NAVBAR STYLES */
+.custom-navbar {
+  background-color: #002f6c;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+/* 🔹 LANDING PAGE BACKGROUND */
+.landing-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-image: url("./landing-page-image.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  color: white;
+  text-align: center;
+  padding-top: 40px; /* ✅ Move content higher */
+}
+
+/* 🔹 Fading Overlay */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* ✅ Soft fade effect */
+}
+
+/* 🔹 LANDING CONTENT */
+.landing-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -50px; /* ✅ Move content higher */
+}
+
+/* 🔹 LOGO + TITLE POSITIONING */
+.landing-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+/* 🔹 LOGO */
+.landing-logo {
+  width: 90px; /* ✅ Slightly bigger */
+}
+
+/* 🔹 QISTRONICS TITLE - More Stylish */
+.landing-title {
+  font-size: 70px;
+  font-family: "Oswald", sans-serif;
+  text-transform: uppercase;
+  font-weight: 800;
+  margin-bottom: 5px;
+  letter-spacing: 2px;
+}
+
+/* 🔹 Subtitle - Stylish */
+.landing-subtitle {
+  font-size: 22px;
+  font-style: italic;
+  font-family: "Montserrat", sans-serif;
+  max-width: 600px;
+  margin-bottom: 30px;
+  color: #f1f1f1; /* Softened white */
+}
+
+/* 🔹 BUTTON STYLING - Black & Oval */
+.landing-buttons {
+  display: flex;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.btn-primary {
+  padding: 16px 50px;
+  font-size: 20px;
+  font-weight: bold;
+  font-family: "Poppins", sans-serif;
+  color: white;
+  background-color: black;
+  border: none;
+  border-radius: 50px; /* ✅ Fully Oval */
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+.btn-primary:hover {
+  background-color: #333;
+  transform: scale(1.1);
+}

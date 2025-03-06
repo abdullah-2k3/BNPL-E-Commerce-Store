@@ -1,0 +1,61 @@
+/* 🔹 SIDEBAR */
+.sidebar {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    padding: 20px;
+    min-height: 100vh;
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    box-shadow: 3px 0px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 0px 15px 15px 0px;
+}
+
+/* 🔹 SIDEBAR BUTTONS */
+.sidebar-btn {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease-in-out;
+}
+
+/* 🔹 DASHBOARD BUTTON */
+.dashboard-btn {
+    background: #ffcc00;
+    color: black;
+    border-radius: 8px;
+}
+
+.dashboard-btn:hover {
+    background: #e6b800;
+    transform: scale(1.05);
+}
+
+/* 🔹 MY ORDERS BUTTON */
+.orders-btn {
+    background: #28a745;
+    color: white;
+}
+
+.orders-btn:hover {
+    background: #1e7e34;
+    transform: scale(1.05);
+}
+
+/* 🔹 ADD ICON SPACING */
+.sidebar-btn svg {
+    margin-right: 10px;
+    font-size: 20px;
+}
