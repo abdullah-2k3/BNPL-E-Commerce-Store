@@ -91,6 +91,17 @@ The frontend application will start on http://localhost:3000 and should automati
 - react-icons
 - react-phone-input-2
 
+### Python Dependencies
+Required for the product recommendation system:
+```bash
+pip install pandas numpy pymongo scikit-learn
+```
+
+These Python libraries are essential for:
+- Data processing (pandas, numpy)
+- Machine learning model execution (scikit-learn)
+- MongoDB interaction (pymongo)
+
 ## Features
 
 - User authentication and authorization
