@@ -182,7 +182,7 @@ export const createUser = async (req, res) => {
     }
 
     const { firstName, surname, username, email, password, contactNo, age, address, city, province, country, role } = req.body;
-
+    console.log(req.body);
     if (!firstName || !surname || !username || !email || !password || !contactNo || !age || !address || !city || !province || !country || !role) {
       return res.status(400).json({ error: "All fields are required." });
     }
