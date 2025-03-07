@@ -9,6 +9,9 @@ import bannerImage from '../customerdashboard-image.jpg';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 
+import Recommendations from '../components/Recommendations';
+
+
 const electronicCategories = [
   // Computing & Mobile
   "Laptop", "Smartphone", "Tablet", "Monitor", "Printer", "Projector",  
