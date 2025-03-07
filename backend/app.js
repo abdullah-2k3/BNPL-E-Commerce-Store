@@ -4,11 +4,10 @@ import { userRouter } from "./routes/user.js";
 import { productRouter } from './routes/product.js';
 import { cartRouter } from './routes/cart.js';
 import { custorderRouter } from './routes/custorder.js';
-import authRoutes from './routes/auth.js'; // Adjust the path if necessary
+import authRoutes from './routes/auth.js';
 import chatRouter from "./routes/chat.js";
-import { searchHistoryRouter } from "./routes/searchhistory.js"
-
-
+import { searchHistoryRouter } from "./routes/searchhistory.js";
+import { recommendationRouter } from "./routes/recommendation.js";
 
 export const app = express();
 
@@ -16,14 +15,14 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
 app.use("/user", userRouter);
 app.use('/product', productRouter);
 app.use('/cart', cartRouter);
-app.use('/auth', authRoutes); // The '/auth' prefix maps to routes in 'auth.js'
+app.use('/auth', authRoutes);
 app.use('/custorder', custorderRouter);
 app.use("/chat", chatRouter);
-app.use("/searchhistory", searchHistoryRouter)
+app.use("/searchhistory", searchHistoryRouter);
+app.use("/api/v1", recommendationRouter);
 
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -34,4 +33,3 @@ const __dirname = path.dirname(__filename);
 
 // Serve uploaded images
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-

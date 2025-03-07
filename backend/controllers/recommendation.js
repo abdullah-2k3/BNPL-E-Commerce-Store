@@ -1,14 +1,18 @@
-const Product = require('../models/product');
-const SearchHistory = require('../models/searchhistory');
-const CustOrder = require('../models/custorder');
-const { spawn } = require('child_process');
-const path = require('path');
+import { spawn } from 'child_process';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import Product from '../models/product';
+import SearchHistory from '../models/searchhistory';
+import CustOrder from '../models/custorder';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Cache recommendations for 1 hour
 const recommendationCache = new Map();
 const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
-exports.getRecommendations = async (req, res) => {
+export const getRecommendations = async (req, res) => {
     try {
         const userId = req.user._id;
         
