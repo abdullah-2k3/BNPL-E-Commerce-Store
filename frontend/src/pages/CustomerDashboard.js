@@ -323,7 +323,7 @@ function CustomerDashboard() {
     <div className="dashboard-container">
       <Navbar cartItemCount={cartItems.length} firstName={firstName} surname={surname} />
       <div className="dashboard-content">
-        <Sidebar />
+        {/* <Sidebar /> */}
         <div className="main-content">
 
           {/* 🔹 Banner Section */}
