@@ -21,7 +21,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(135deg, #0088A9, #006D8F);
+    background: #006D8F ;
     padding: 15px 20px;
     color: white;
     position: sticky;
@@ -61,12 +61,12 @@
 /* 🔹 Shop Now Button */
 .shop-now-btn {
     position: absolute;
-    background-color: #ffcc00;
-    color: black;
-    font-weight: bold;
-    padding: 15px 35px;
-    font-size: 22px;
-    border-radius: 50px; /* Oval shape */
+    background: linear-gradient(45deg, #f79d05, #ffc461) !important;
+    color: white;
+    font-weight: 700;
+    padding: 7px 30px;
+    font-size: 18px;
+    border-radius: 25px; /* Oval shape */
     border: none;
     cursor: pointer;
     transition: 0.3s ease-in-out;
@@ -97,7 +97,7 @@
 .main-content {
     flex-grow: 1;
     padding: 20px;
-    max-width: calc(100% - 240px);
+    /* max-width: calc(100% - 240px); */
 }
 
 /* 🔹 SEARCH FILTER CONTAINER */
@@ -178,13 +178,24 @@
 /* 🔹 ADD TO CART BUTTON */
 .product-card .btn-primary {
     width: 100%;
-    padding: 12px;
-    font-size: 16px;
+    padding: 6px;
+    font-size: 15px;
     font-weight: bold;
-    border-radius: 8px;
-    background-color: #ffcc00;
-    color: black;
+    border-radius: 15px;
+    background: linear-gradient(45deg, #f79d05, #ffc461);
+    color: #fff;
     transition: 0.3s;
+}
+
+.product-card .btn-info{
+    border-radius: 15px !important;
+    width: 50%;
+    padding: 5px;
+    font-size: 13px;
+    background: linear-gradient(45deg, #002C77, #6EADF3) !important;
+    color: #ffff;
+    font-weight: 700;
+    border: none;
 }
 
 .product-card .btn-primary:hover {

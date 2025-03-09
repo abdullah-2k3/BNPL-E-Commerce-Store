@@ -13,6 +13,7 @@ function Navbar({ cartItemCount, firstName, surname }) {
     localStorage.removeItem("surname");
     navigate("/login");
   };
+  
 
   return (
     <nav className="navbar">
@@ -48,4 +49,4 @@ function Navbar({ cartItemCount, firstName, surname }) {
   );
 }
 
-export default Navbar;
+export default Navbar;
