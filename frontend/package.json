@@ -43,5 +43,10 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  }
+  },
+  "description": "A modern React-based frontend for the BNPL E-Commerce platform that provides a seamless shopping experience with Buy Now Pay Later functionality.",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
 }
