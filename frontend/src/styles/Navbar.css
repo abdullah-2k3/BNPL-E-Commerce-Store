@@ -116,7 +116,7 @@
   
 .search-bar {
     width: 50%;
-    padding: 7px 16px;
+    padding: 7px 10px;
     border-radius: 20px;
     border: none;
     font-size: 13px;
@@ -133,12 +133,12 @@
     position: absolute;
     left: 64%;
     right: 0;
-    top: 28%;
+    top: 28%; 
     width: 23px;
 }
-  
-.search-btn:hover {
-    background-color: #005577;
+.search-btn svg {
+    width: 16px;
+    height: 16px;
 }
   
 .cart-btn {
