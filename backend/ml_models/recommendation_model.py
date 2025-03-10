@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""
+Enhanced Product Recommendation System
+
+This script implements a hybrid recommendation system that combines:
+1. Content-based filtering (product attributes)
+2. Collaborative filtering (user behavior)
+3. Price sensitivity analysis
+
+Data sources:
+- Search history (keywords, categories, brands, price ranges)
+- Order history (purchased products, quantities, frequencies)
+- Product details (descriptions, categories, brands)
+"""
+
+import pandas as pd
+import numpy as np
+from pymongo import MongoClient
+from bson import ObjectId
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from datetime import datetime, timedelta
+import pickle
+import os
+import warnings
+import json
+import sys
+warnings.filterwarnings('ignore')
+
+# Get MongoDB connection string from environment or use default
+MONGODB_URI = os.environ.get('MONGODB_URI', 'mongodb+srv://25100254:LUMS121@cluster0.zbw6o.mongodb.net/')
+DB_NAME = os.environ.get('DB_NAME', 'test')
+
+# Custom JSON encoder to handle MongoDB ObjectId and other MongoDB types
+class MongoJSONEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, ObjectId):
+            return str(obj)
+        elif isinstance(obj, (datetime, pd.Timestamp)):
+            return obj.isoformat()
+        elif isinstance(obj, np.ndarray):
+            return obj.tolist()
+        elif isinstance(obj, np.integer):
+            return int(obj)
+        elif isinstance(obj, np.floating):
+            return float(obj)
+        elif isinstance(obj, pd.Series):
+            return obj.to_dict()
+        elif isinstance(obj, pd.DataFrame):
+            return obj.to_dict('records')
+        return super(MongoJSONEncoder, self).default(obj)
+
+class UserProfileBuilder:
+    def __init__(self, search_history_df, orders_df, products_df):
+        self.search_history = search_history_df
+        self.orders = orders_df
+        self.products = products_df
+        
+    def get_search_profile(self, user_id, max_age_days=180):
+        """Extract user preferences from search history"""
+        user_searches = self.search_history[self.search_history['user'] == user_id]
+        if len(user_searches) == 0:
+            return {}
+            
+        # Calculate search weights based on recency
+        user_searches['age_days'] = (datetime.now() - 
+            pd.to_datetime(user_searches['createdAt'])).dt.days
+        user_searches['weight'] = 1 / (1 + user_searches['age_days'] / max_age_days)
+        
+        # Aggregate search preferences
+        preferences = {
+            'keywords': [],
+            'categories': [],
+            'brands': [],
+            'price_ranges': []
+        }
+        
+        for _, search in user_searches.iterrows():
+            weight = search['weight']
+            if search.get('keyword'):
+                preferences['keywords'].append((search['keyword'], weight))
+            if search.get('category'):
+                preferences['categories'].append((search['category'], weight))
+            if search.get('brand'):
+                preferences['brands'].append((search['brand'], weight))
+            if search.get('minPrice') and search.get('maxPrice'):
+                preferences['price_ranges'].append({
+                    'min': search['minPrice'],
+                    'max': search['maxPrice'],
+                    'weight': weight
+                })
+                
+        return preferences
+    
+    def get_order_profile(self, user_id, max_age_days=180):
+        """Extract user preferences from order history"""
+        user_orders = self.orders[self.orders['buyerID'] == user_id]
+        if len(user_orders) == 0:
+            return {}
+            
+        purchased_items = []
+        for order in user_orders.itertuples():
+            if hasattr(order, 'items'):
+                for item in order.items:
+                    if isinstance(item, dict):
+                        age_days = (datetime.now() - 
+                            pd.to_datetime(order.orderDate)).days
+                        weight = 1 / (1 + age_days / max_age_days)
+                        
+                        purchased_items.append({
+                            'product_id': item['productID'],
+                            'quantity': item['quantity'],
+                            'price': item['unitPrice'],
+                            'weight': weight
+                        })
+        
+        return purchased_items
+    
+    def build_user_profile(self, user_id):
+        """Combine search and order history into a user profile"""
+        search_profile = self.get_search_profile(user_id)
+        order_profile = self.get_order_profile(user_id)
+        
+        # Combine into feature vector
+        profile_text = []
+        
+        # Add weighted search terms
+        if search_profile:
+            for keyword, weight in search_profile.get('keywords', []):
+                profile_text.extend([keyword] * int(weight * 10))
+            for category, weight in search_profile.get('categories', []):
+                profile_text.extend([category] * int(weight * 10))
+            for brand, weight in search_profile.get('brands', []):
+                profile_text.extend([brand] * int(weight * 10))
+        
+        # Add purchased items
+        if order_profile:
+            for item in order_profile:
+                product_id = item['product_id']
+                product_matches = self.products[self.products['_id'] == product_id]
+                if not product_matches.empty:
+                    product = product_matches.iloc[0]
+                    weight = item['weight'] * item['quantity']
+                    
+                    if product.get('category'):
+                        profile_text.extend([product['category']] * int(weight * 10))
+                    if product.get('brand'):
+                        profile_text.extend([product['brand']] * int(weight * 10))
+        
+        return ' '.join(profile_text) if profile_text else 'new user'
+
+
+class ProductProfileBuilder:
+    def __init__(self, products_df):
+        self.products = products_df
+    
+    def build_product_profiles(self):
+        """Create rich product profiles for similarity matching"""
+        self.products['profile'] = self.products.apply(
+            lambda x: ' '.join(filter(None, [
+                str(x.get('name', '')),
+                str(x.get('category', '')),
+                str(x.get('brand', '')),
+                str(x.get('description', ''))
+            ])).lower(),
+            axis=1
+        )
+        return self.products
+
+
+class HybridRecommender:
+    def __init__(self):
+        self.vectorizer = TfidfVectorizer(
+            stop_words='english',
+            min_df=1,
+            max_features=5000
+        )
+        self.product_vectors = None
+        self.products = None
+        self.user_profile_builder = None
+        self.product_profile_builder = None
+    
+    def fit(self, products_df, search_history_df, orders_df):
+        """Train the recommendation model"""
+        try:
+            # Initialize profile builders
+            self.user_profile_builder = UserProfileBuilder(
+                search_history_df, orders_df, products_df
+            )
+            self.product_profile_builder = ProductProfileBuilder(products_df)
+            
+            # Build product profiles
+            self.products = self.product_profile_builder.build_product_profiles()
+            
+            # Create product vectors
+            product_profiles = self.products['profile'].fillna('')
+            self.product_vectors = self.vectorizer.fit_transform(product_profiles)
+            
+            return True
+        except Exception as e:
+            return False
+    
+    def get_recommendations(self, user_id, top_n=10):
+        """
+        Get recommendations for a user
+        """
+        try:
+            # Convert user_id to string if it's an ObjectId
+            if isinstance(user_id, ObjectId):
+                user_id = str(user_id)
+                
+            # Build user profile
+            user_profile = self.user_profile_builder.build_user_profile(user_id)
+            
+            if user_profile is None or len(user_profile) == 0:
+                # If no user profile, return popular products
+                return self.get_popular_products(top_n)
+                
+            # Calculate similarity scores
+            user_profile_vector = self.vectorizer.transform([' '.join(user_profile)])
+            similarity_scores = cosine_similarity(user_profile_vector, self.product_vectors)
+            
+            # Get top N product indices
+            top_indices = similarity_scores[0].argsort()[-top_n*2:][::-1]  # Get more than needed for filtering
+            
+            # Get corresponding products
+            recommended_products = self.products.iloc[top_indices].copy()
+            
+            # Apply price sensitivity if available
+            if 'price_sensitivity' in user_profile:
+                price_sensitivity = user_profile['price_sensitivity']
+                recommended_products = self.filter_by_price_sensitivity(recommended_products, price_sensitivity)
+                
+            # Return top N products
+            result = recommended_products.head(top_n)
+            
+            # Convert to list of dictionaries for JSON serialization
+            recommendations = []
+            for _, product in result.iterrows():
+                product_dict = {}
+                # Only include essential fields and convert all values to JSON-serializable types
+                for key in ['_id', 'name', 'category', 'brand', 'price', 'description']:
+                    if key in product:
+                        value = product[key]
+                        if isinstance(value, ObjectId):
+                            product_dict[key] = str(value)
+                        elif isinstance(value, (datetime, pd.Timestamp)):
+                            product_dict[key] = value.isoformat()
+                        elif isinstance(value, (np.integer, np.floating)):
+                            product_dict[key] = float(value)
+                        elif isinstance(value, (list, dict)):
+                            # Skip complex objects that might cause serialization issues
+                            continue
+                        else:
+                            product_dict[key] = value
+                recommendations.append(product_dict)
+                
+            return recommendations
+        except Exception as e:
+            print(f"Error in get_recommendations: {str(e)}")
+            return []
+    
+    def save_model(self, filepath='product_recommender.pkl'):
+        """Save the trained model"""
+        try:
+            model_data = {
+                'vectorizer': self.vectorizer,
+                'product_vectors': self.product_vectors,
+                'products': self.products,
+                'user_profile_builder': self.user_profile_builder,
+                'product_profile_builder': self.product_profile_builder
+            }
+            with open(filepath, 'wb') as f:
+                pickle.dump(model_data, f)
+            return True
+        except Exception as e:
+            return False
+
+    def load_model(self, filepath='product_recommender.pkl'):
+        """Load a trained model"""
+        try:
+            with open(filepath, 'rb') as f:
+                model_data = pickle.load(f)
+            
+            self.vectorizer = model_data['vectorizer']
+            self.product_vectors = model_data['product_vectors']
+            self.products = model_data['products']
+            self.user_profile_builder = model_data['user_profile_builder']
+            self.product_profile_builder = model_data['product_profile_builder']
+            
+            return True
+        except Exception as e:
+            return False
+
+
+def load_data():
+    """Load and preprocess data from MongoDB"""
+    try:
+        # Connect to MongoDB
+        client = MongoClient(MONGODB_URI)
+        db = client[DB_NAME]
+        
+        # Load collections
+        products_df = pd.DataFrame(list(db.products.find()))
+        search_history_df = pd.DataFrame(list(db.searchhistories.find()))
+        orders_df = pd.DataFrame(list(db.custorders.find()))
+        
+        
+        return products_df, search_history_df, orders_df
+    except Exception as e:
+        return None, None, None
+
+
+def train_and_save_model(output_path='./product_recommender.pkl'):
+    """Train and save the recommendation model"""
+    products_df, search_history_df, orders_df = load_data()
+
+    if all([products_df is not None, search_history_df is not None, orders_df is not None]):
+        recommender = HybridRecommender()
+        
+        if recommender.fit(products_df, search_history_df, orders_df):
+            recommender.save_model(output_path)
+            
+            # Test recommendations if there's search history data
+            if len(search_history_df) > 0:
+                sample_user_id = search_history_df['user'].iloc[0]
+                recommendations = recommender.get_recommendations(sample_user_id)
+                
+                # Return success with sample recommendations
+                return {
+                    'status': 'success',
+                    'message': 'Model trained and saved successfully',
+                    'sample_recommendations': recommendations
+                }
+            
+            # Return success without sample recommendations
+            return {
+                'status': 'success',
+                'message': 'Model trained and saved successfully'
+            }
+    
+    # Return failure
+    return {
+        'status': 'error',
+        'message': 'Failed to load required data'
+    }
+
+
+def get_recommendations_for_user(user_id, model_path='./product_recommender.pkl', top_n=10):
+    """
+    Get recommendations for a specific user
+    """
+    try:
+        # Convert string user_id to ObjectId if needed
+        if isinstance(user_id, str):
+            try:
+                user_id_obj = ObjectId(user_id)
+            except:
+                user_id_obj = user_id
+        else:
+            user_id_obj = user_id
+            
+        # Create a new recommender instance
+        recommender = HybridRecommender()
+        
+        # Connect to MongoDB
+        client = MongoClient(MONGODB_URI)
+        db = client[DB_NAME]
+        
+        # Get all products
+        products = list(db.products.find({}))
+        products_df = pd.DataFrame(products) if products else pd.DataFrame()
+        
+        # Get user data
+        user_search_history = list(db.searchhistories.find({'user': user_id_obj}))
+        user_orders = list(db.custorders.find({'buyerID': user_id_obj}))
+        
+        # Convert to DataFrames
+        search_history_df = pd.DataFrame(user_search_history) if user_search_history else pd.DataFrame()
+        orders_df = pd.DataFrame(user_orders) if user_orders else pd.DataFrame()
+        
+        # Check if we have enough data
+        if products_df.empty:
+            return {
+                'status': 'error',
+                'message': 'No products found in the database'
+            }
+        
+        # Train the recommender with the data
+        recommender.fit(products_df, search_history_df, orders_df)
+        
+        # Get recommendations
+        recommendations = recommender.get_recommendations(user_id_obj, top_n)
+        
+        # Close MongoDB connection
+        client.close()
+        
+        return {
+            'status': 'success',
+            'recommendations': recommendations
+        }
+    except Exception as e:
+        return {
+            'status': 'error',
+            'message': str(e)
+        }
+
+
+if __name__ == "__main__":
+    # Check if command line arguments are provided
+    if len(sys.argv) > 1:
+        command = sys.argv[1]
+        
+        if command == 'train':
+            # Get output path if provided
+            output_path = sys.argv[2] if len(sys.argv) > 2 else './product_recommender.pkl'
+            result = train_and_save_model(output_path)
+            print(json.dumps(result, cls=MongoJSONEncoder))
+            
+        elif command == 'recommend':
+            # Get user_id and other parameters if provided
+            if len(sys.argv) > 2:
+                user_id = sys.argv[2]
+                model_path = sys.argv[3] if len(sys.argv) > 3 else './product_recommender.pkl'
+                top_n = int(sys.argv[4]) if len(sys.argv) > 4 else 5
+                
+                result = get_recommendations_for_user(user_id, model_path, top_n)
+                print(json.dumps(result, cls=MongoJSONEncoder))
+            else:
+                print(json.dumps({
+                    'status': 'error',
+                    'message': 'User ID is required for recommendations'
+                }))
+        else:
+            print(json.dumps({
+                'status': 'error',
+                'message': f'Unknown command: {command}'
+            }))
+    else:
+        # Default behavior: train and save model
+        result = train_and_save_model()
+        print(json.dumps(result, cls=MongoJSONEncoder))
