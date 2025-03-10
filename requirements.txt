@@ -5,3 +5,5 @@ Faker
 scikit-learn
 ipykernel
 bcrypt
+Pillow
+requests
