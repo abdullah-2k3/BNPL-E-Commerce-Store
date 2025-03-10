@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import '../styles/Cart.css';
+import { FaPlus, FaMinus, FaTimes } from "react-icons/fa";
 
 function Cart() {
   const [cart, setCart] = useState(null);
@@ -58,38 +59,46 @@ function Cart() {
 
   return (
     <div className="cart-container">
-      <Navbar firstName={firstName} surname={surname} hideCartButton={true} /> {/* Hides cart button */}
+      <div style={{ marginBottom: "30px" }}>
+       <Navbar firstName={firstName} surname={surname} hideCartButton={true} />
+      </div>
       <div className="cart-content">
         <h2>Your Cart</h2>
         {cart.items.length === 0 ? (
           <p className="empty-cart">Your cart is empty.</p>
         ) : (
           <>
-            <ul>
+            <div>
+            
               {cart.items.map((item) => (
-                <li key={item.product._id} className="cart-item">
-                  <span>{item.product.name} - Rs.{item.price}</span>
-                  <div className="quantity-controls">
-                    <button className="qty-btn" onClick={() => handleQuantityChange(item.product._id, item.quantity - 1)}>
-                      ➖
-                    </button>
-                    <span className="quantity-text">{item.quantity}</span>
-                    <button className="qty-btn" onClick={() => handleQuantityChange(item.product._id, item.quantity + 1)}>
-                      ➕
-                    </button>
+            
+                <div key={item.product._id} className="cart-item">
+                  <div className='cart-item-name'>
+                   <span>{item.product.name} - Rs.{item.price}</span>
                   </div>
-                  <button className="remove-btn" onClick={() => handleRemoveItem(item.product._id)}>
-                    Remove
-                  </button>
-                </li>
+                  
+                  <div className="quantity-controls">
+                    <FaMinus className='quantity-minus' size={12} onClick={() => handleQuantityChange(item.product._id, item.quantity - 1)}/>
+                    <span className="quantity-text">{item.quantity}</span>
+                    <FaPlus className='quantity-plus' size={12} onClick={() => handleQuantityChange(item.product._id, item.quantity + 1)}/>
+                  </div>
+                  <div>
+                    <FaTimes className="quantity-remove" size={13} onClick={() => handleRemoveItem(item.product._id)} />
+                  </div>
+                </div>
               ))}
+            </div>
+            <ul>
+             
             </ul>
-            <button className="checkout-btn" onClick={handleProceedToCheckout}>
+            <div className='cart-buttons'>
+              <button className="back-btn" onClick={() => navigate('/customerdashboard')}>⬅ Back to Dashboard</button>
+              <button className="checkout-btn" onClick={handleProceedToCheckout}>
               Proceed to Checkout
-            </button>
+              </button>
+            </div>
           </>
         )}
-        <button className="back-btn" onClick={() => navigate('/customerdashboard')}>⬅ Back to Dashboard</button>
       </div>
     </div>
   );
