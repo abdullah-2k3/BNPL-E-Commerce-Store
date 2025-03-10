@@ -1,4 +1,4 @@
-import { spawn } from 'child_process';
+import { getRecommendationsForUser } from '../utils/modelTrainingCron.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -22,48 +22,23 @@ export const getRecommendations = async (req, res) => {
       return res.status(200).json(cachedRecommendations.data);
     }
 
-    // Run Python script to get recommendations
-    const pythonProcess = spawn("python", [
-      path.join(__dirname, "../../ml_models/get_recommendations.py"),
-      userId.toString(),
-    ]);
+    // Get recommendations using the ML model
+    try {
+      const recommendedProducts = await getRecommendationsForUser(userId.toString());
+      
+      // Cache the results
+      recommendationCache.set(userId, {
+        timestamp: Date.now(),
+        data: recommendedProducts,
+      });
 
-    let recommendations = "";
-    let errorOutput = "";
-
-    pythonProcess.stdout.on("data", (data) => {
-      recommendations += data.toString();
-    });
-
-    pythonProcess.stderr.on("data", (data) => {
-      errorOutput += data.toString();
-    });
-
-    pythonProcess.on("close", async (code) => {
-      if (code !== 0) {
-        console.error("Python script error:", errorOutput);
-        return res.status(500).json({
-          error: "Failed to generate recommendations",
-        });
-      }
-
-      try {
-        const recommendedProducts = JSON.parse(recommendations);
-
-        // Cache the results
-        recommendationCache.set(userId, {
-          timestamp: Date.now(),
-          data: recommendedProducts,
-        });
-
-        res.status(200).json(recommendedProducts);
-      } catch (error) {
-        console.error("Error parsing recommendations:", error);
-        res.status(500).json({
-          error: "Failed to process recommendations",
-        });
-      }
-    });
+      res.status(200).json(recommendedProducts);
+    } catch (error) {
+      console.error("Error getting recommendations:", error);
+      res.status(500).json({
+        error: "Failed to generate recommendations",
+      });
+    }
   } catch (error) {
     console.error("Recommendation error:", error);
     res.status(500).json({ error: "Internal server error" });

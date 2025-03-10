@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.js';
 import chatRouter from "./routes/chat.js";
 import { searchHistoryRouter } from "./routes/searchhistory.js";
 import { recommendationRouter } from "./routes/recommendation.js";
+import { initModelTrainingCron } from './utils/modelTrainingCron.js';
 
 export const app = express();
 
@@ -23,6 +24,9 @@ app.use('/custorder', custorderRouter);
 app.use("/chat", chatRouter);
 app.use("/searchhistory", searchHistoryRouter);
 app.use("/api/v1", recommendationRouter);
+
+// Initialize the model training cron job (runs daily at 2 AM)
+initModelTrainingCron('0 2 * * *');
 
 import path from 'path';
 import { fileURLToPath } from 'url';
