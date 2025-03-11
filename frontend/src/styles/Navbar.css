@@ -116,6 +116,7 @@
 }
   
 .center-section {
+    position: relative;
     flex-grow: 1;
     display: flex;
     justify-content: center;
@@ -140,9 +141,9 @@
     cursor: pointer;
     transition: background 0.3s ease;
     position: absolute;
-    left: 64%;
+    left: 71%;
     right: 0;
-    top: 28%; 
+    top: 5%; 
     width: 23px;
 }
 .search-btn svg {

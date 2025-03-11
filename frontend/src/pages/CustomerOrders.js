@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import '../styles/CustomerOrders.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import Navbar from '../components/Navbar';
 
 function CustomerOrders() {
   const userId = localStorage.getItem('userId'); // Get user ID from localStorage
@@ -38,9 +40,11 @@ function CustomerOrders() {
   }
 
   return (
-    <div className="container mt-5">
+    <>
+    <Navbar />
+      <div className="container mt-5">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Your Orders</h2>
+        <h2 className='your-orders'>Your Orders</h2>
         <button 
           className="btn btn-secondary"
           onClick={() => navigate('/customerdashboard')} // Navigate back to Customer Dashboard
@@ -56,11 +60,12 @@ function CustomerOrders() {
           {orders.map((order) => (
             <div key={order._id} className="card mb-4">
               <div className="card-header">
-                <strong>Order Date:</strong> {new Date(order.createdAt).toLocaleString()}
+              <strong>Order Date:</strong> {new Date(order.createdAt).toLocaleDateString('en-GB')}
               </div>
               <div className="card-body">
                 <h5>Order Status: {order.orderStatus}</h5>
-                <h6>Total Order Amount: R.{order.orderTotal}</h6>
+                <h6>Total Order Amount: RS.<span>{order.orderTotal}</span></h6>
+                <p className='card-body-border'></p>
                 <ul className="list-group">
                   {order.items.map((item, index) => (
                     <li key={index} className="list-group-item">
@@ -93,6 +98,8 @@ function CustomerOrders() {
         </div>
       )}
     </div>
+    </>
+  
   );
 }
 
