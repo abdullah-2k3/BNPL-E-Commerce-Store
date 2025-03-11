@@ -278,6 +278,7 @@ function CustomerDashboard() {
   const [showComparison, setShowComparison] = useState(false);
   const navigate = useNavigate();
   const productGridRef = useRef(null);
+  const allRecommendedProducts = useRef(null);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -300,6 +301,8 @@ function CustomerDashboard() {
           `http://localhost:8000/api/v1/recommendations/${userId}`
         );
         setRecommendedProducts(response.data);
+
+        allRecommendedProducts.current = response.data;
         setError("");
       } catch (err) {
         console.error("Error fetching recommendations:", err);
@@ -330,6 +333,7 @@ function CustomerDashboard() {
 
   // 🔹 Apply Filters
   const applyFilters = async () => {
+    setRecommendedProducts(null);
     const filtered = fullProductList.filter((product) => {
       const matchesKeyword = keyword
         ? product.name.toLowerCase().includes(keyword.toLowerCase())
@@ -410,6 +414,7 @@ function CustomerDashboard() {
     setPriceSortOrder("");
     setSortBy("");
     setFilteredProducts(fullProductList);
+    setRecommendedProducts(allRecommendedProducts.current);
     setError("");
   };
 
@@ -644,7 +649,7 @@ function CustomerDashboard() {
           {/* 🔹 Product Recommendation Section */}
 
           {/* Render Recommended Products if available */}
-          {recommendedProducts.length > 0 &&
+          {recommendedProducts &&
             renderProducts(recommendedProducts, "For You")}
 
           <div class="mt-3"></div>
