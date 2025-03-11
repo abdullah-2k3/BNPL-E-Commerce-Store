@@ -1,22 +1,24 @@
 // utils/modelTrainingCron.js
-import cron from 'node-cron';
-import { PythonShell } from 'python-shell';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
+import cron from "node-cron";
+import { PythonShell } from "python-shell";
+import path from "path";
+import fs from "fs";
+import { fileURLToPath } from "url";
 
 // Get the directory name
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Path to the model directory and file
-const MODEL_DIR = path.join(__dirname, '..', 'ml_models');
-const MODEL_PATH = path.join(MODEL_DIR, 'product_recommender.pkl');
-const PYTHON_SCRIPT = path.join(MODEL_DIR, 'recommendation_model.py');
+const MODEL_DIR = path.join(__dirname, "..", "ml_models");
+const MODEL_PATH = path.join(MODEL_DIR, "product_recommender.pkl");
+const PYTHON_SCRIPT = path.join(MODEL_DIR, "recommendation_model.py");
 
 // Path to the virtual environment Python executable
-const ROOT_DIR = path.join(__dirname, '..', '..');
-const PYTHON_PATH = path.join(ROOT_DIR, 'venv', 'Scripts', 'python.exe');
+const ROOT_DIR = path.join(__dirname, "..", "..");
+const PYTHON_PATH = process.env.PYTHON_PATH;
+
+console.log("Using python", PYTHON_PATH);
 
 // Ensure the model directory exists
 if (!fs.existsSync(MODEL_DIR)) {
@@ -29,35 +31,37 @@ if (!fs.existsSync(MODEL_DIR)) {
  */
 export const trainModel = () => {
   return new Promise((resolve, reject) => {
-    console.log('Starting model training...');
-    
+    console.log("Starting model training...");
+
     const options = {
-      mode: 'json',
+      mode: "json",
       pythonPath: PYTHON_PATH, // Use virtual environment Python
-      args: ['train', MODEL_PATH]
+      args: ["train", MODEL_PATH],
     };
 
     PythonShell.run(PYTHON_SCRIPT, options)
-      .then(results => {
+      .then((results) => {
         if (!results || results.length === 0) {
-          console.error('No results returned from Python script');
-          reject(new Error('No results returned from Python script'));
+          console.error("No results returned from Python script");
+          reject(new Error("No results returned from Python script"));
           return;
         }
-        
+
         const result = results[0];
-        console.log('Model training completed, result:', result);
-        
-        if (result && result.status === 'success') {
+        console.log("Model training completed, result:", result);
+
+        if (result && result.status === "success") {
           resolve(result);
         } else if (result) {
-          reject(new Error(result.message || 'Unknown error in model training'));
+          reject(
+            new Error(result.message || "Unknown error in model training")
+          );
         } else {
-          reject(new Error('Invalid result format from Python script'));
+          reject(new Error("Invalid result format from Python script"));
         }
       })
-      .catch(err => {
-        console.error('Error during model training:', err);
+      .catch((err) => {
+        console.error("Error during model training:", err);
         reject(err);
       });
   });
@@ -82,36 +86,44 @@ export const getRecommendationsForUser = (userId, topN = 5) => {
     }
 
     console.log(`Getting recommendations for user ${userId}...`);
-    
+
     const options = {
-      mode: 'json',
+      mode: "json",
       pythonPath: PYTHON_PATH, // Use virtual environment Python
-      args: ['recommend', userId, MODEL_PATH, topN.toString()]
+      args: ["recommend", userId, MODEL_PATH, topN.toString()],
     };
 
     PythonShell.run(PYTHON_SCRIPT, options)
-      .then(results => {
+      .then((results) => {
         if (!results || results.length === 0) {
-          console.error('No results returned from Python script for recommendations');
-          reject(new Error('No results returned from Python script for recommendations'));
+          console.error(
+            "No results returned from Python script for recommendations"
+          );
+          reject(
+            new Error(
+              "No results returned from Python script for recommendations"
+            )
+          );
           return;
         }
-        
+
         const result = results[0];
-        console.log('Recommendations result:', result);
-        
-        if (result && result.status === 'success' && result.recommendations) {
+        console.log("Recommendations result:", result);
+
+        if (result && result.status === "success" && result.recommendations) {
           resolve(result.recommendations);
-        } else if (result && result.status === 'success') {
+        } else if (result && result.status === "success") {
           resolve([]); // Return empty array if no recommendations but success status
         } else if (result) {
-          reject(new Error(result.message || 'Unknown error getting recommendations'));
+          reject(
+            new Error(result.message || "Unknown error getting recommendations")
+          );
         } else {
-          reject(new Error('Invalid result format from Python script'));
+          reject(new Error("Invalid result format from Python script"));
         }
       })
-      .catch(err => {
-        console.error('Error getting recommendations:', err);
+      .catch((err) => {
+        console.error("Error getting recommendations:", err);
         reject(err);
       });
   });
@@ -121,26 +133,30 @@ export const getRecommendationsForUser = (userId, topN = 5) => {
  * Initialize the model training cron job
  * @param {string} schedule - Cron schedule expression (default: every day at 2 AM)
  */
-export const initModelTrainingCron = (schedule = '0 2 * * *') => {
-  console.log(`Initializing model training cron job with schedule: ${schedule}`);
-  
+export const initModelTrainingCron = (schedule = "0 2 * * *") => {
+  console.log(
+    `Initializing model training cron job with schedule: ${schedule}`
+  );
+
   // Schedule the cron job
   const job = cron.schedule(schedule, async () => {
     try {
-      console.log(`Running scheduled model training at ${new Date().toISOString()}`);
+      console.log(
+        `Running scheduled model training at ${new Date().toISOString()}`
+      );
       await trainModel();
-      console.log('Scheduled model training completed successfully');
+      console.log("Scheduled model training completed successfully");
     } catch (error) {
-      console.error('Scheduled model training failed:', error);
+      console.error("Scheduled model training failed:", error);
     }
   });
 
   // Run the model training immediately on startup if the model doesn't exist
   if (!fs.existsSync(MODEL_PATH)) {
-    console.log('Model file not found, running initial training...');
+    console.log("Model file not found, running initial training...");
     trainModel()
-      .then(() => console.log('Initial model training completed'))
-      .catch(err => console.error('Initial model training failed:', err));
+      .then(() => console.log("Initial model training completed"))
+      .catch((err) => console.error("Initial model training failed:", err));
   }
 
   return job;
@@ -149,5 +165,5 @@ export const initModelTrainingCron = (schedule = '0 2 * * *') => {
 export default {
   initModelTrainingCron,
   trainModel,
-  getRecommendationsForUser
+  getRecommendationsForUser,
 };

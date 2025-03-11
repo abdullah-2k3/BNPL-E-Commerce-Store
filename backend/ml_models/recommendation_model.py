@@ -239,7 +239,7 @@ class HybridRecommender:
             for _, product in result.iterrows():
                 product_dict = {}
                 # Only include essential fields and convert all values to JSON-serializable types
-                for key in ['_id', 'name', 'category', 'brand', 'price', 'description']:
+                for key in ['_id', 'name', 'category', 'brand', 'price', 'description', 'image']:
                     if key in product:
                         value = product[key]
                         if isinstance(value, ObjectId):

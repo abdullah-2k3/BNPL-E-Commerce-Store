@@ -1,6 +1,6 @@
-import { getRecommendationsForUser } from '../utils/modelTrainingCron.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { getRecommendationsForUser } from "../utils/modelTrainingCron.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,7 +11,9 @@ const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
 export const getRecommendations = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.params.userId;
+
+    console.log("Getting recommendations..");
 
     // Check cache first
     const cachedRecommendations = recommendationCache.get(userId);
@@ -24,14 +26,17 @@ export const getRecommendations = async (req, res) => {
 
     // Get recommendations using the ML model
     try {
-      const recommendedProducts = await getRecommendationsForUser(userId.toString());
-      
+      const recommendedProducts = await getRecommendationsForUser(
+        userId.toString()
+      );
+
       // Cache the results
       recommendationCache.set(userId, {
         timestamp: Date.now(),
         data: recommendedProducts,
       });
 
+      console.log(recommendedProducts);
       res.status(200).json(recommendedProducts);
     } catch (error) {
       console.error("Error getting recommendations:", error);
