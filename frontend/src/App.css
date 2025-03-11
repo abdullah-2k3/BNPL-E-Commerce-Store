@@ -1,6 +1,7 @@
 /* 🔹 Import Google Fonts */
 body {
   font-family: 'Poppins', sans-serif;
+  padding: 0;
 }
 /* 🔹 NAVBAR STYLES */
 .custom-navbar {
