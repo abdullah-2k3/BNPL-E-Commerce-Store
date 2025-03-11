@@ -111,6 +111,39 @@ These Python libraries are essential for:
 - User dashboard
 - Order tracking
 - Real-time notifications
+- ML-based product recommendation system
+
+## Machine Learning Recommendation System
+
+The platform includes a hybrid recommendation system that suggests products based on:
+1. What customers have searched for
+2. What they've bought before
+3. How much they typically spend
+
+### Recommendation System Setup
+
+1. Install Python dependencies:
+```bash
+cd backend/ml_models
+pip install -r requirements.txt
+```
+
+2. The system automatically trains the model:
+   - On server startup if no model exists
+   - Daily at 2 AM via a cron job
+   - Model files are stored in `backend/ml_models/`
+
+3. Recommendations are accessible via API:
+   - Endpoint: `/api/v1/recommendations`
+   - Requires user authentication
+   - Results are cached for 1 hour for performance
+
+### How It Works
+
+The recommendation engine combines:
+- Content-based filtering using product attributes
+- Collaborative filtering based on user behavior
+- Price sensitivity analysis
 
 ## Development
 
