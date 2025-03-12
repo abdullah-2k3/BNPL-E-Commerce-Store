@@ -3,12 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '../styles/ProductDetails.css';
-import img1 from '../images/1.jpg';
-import img2 from '../images/2.jpg';
-import img3 from '../images/3.jpg';
-import img4 from '../images/4.jpg';
-import img5 from '../images/5.jpg';
-// import img6 from '../images/6.jpg';
+
 
 function CustomerProductDetails() {
   const userId = localStorage.getItem('userId');
@@ -20,8 +15,25 @@ function CustomerProductDetails() {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [reviewText, setReviewText] = useState('');
   const [rating, setRating] = useState(5);
+  const [fullProductList, setFullProductList] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+
+  const fetchProducts = async () => {
+    try {
+      const response = await axios.get(
+        "http://localhost:8000/product/getAllProducts"
+      );
+      setFullProductList(response.data.products);
+      setFilteredProducts(response.data.products);
+      setError("");
+    } catch (err) {
+      console.error("Error fetching products:", err);
+      setError("Failed to load products. Please try again.");
+    }
+  };
 
   useEffect(() => {
+    fetchProducts();
     fetchProductDetails();
   }, [productId]);
 
@@ -81,6 +93,58 @@ function CustomerProductDetails() {
     ));
   };
 
+  // 🔹 Open product details page
+  const openProductDetails = (productId) => {
+    navigate(`/customerproduct/${productId}`);
+  };
+
+  const renderProducts = (products, title) => {
+    // Split products into chunks of 4 for carousel items
+    const chunkSize = 4;
+    const productChunks = [];
+  
+    for (let i = 0; i < products.length; i += chunkSize) {
+      productChunks.push(products.slice(i, i + chunkSize));
+    }
+  
+    return (
+      <div className="mt-5">
+        <h2 className="carousel-heading">{title}</h2>
+  
+        {/* Bootstrap Multi-Item Carousel */}
+        <div id="multiItemCarousel" className="carousel slide mt-5" data-bs-ride="carousel">
+          <div className="carousel-inner">
+            {productChunks.map((chunk, index) => (
+              <div className={`carousel-item ${index === 0 ? "active" : ""}`} key={index}>
+                <div className="row">
+                  {chunk.map((product) => (
+                    <div className="col-md-3" key={product._id}>
+                      <img
+                        src={`http://localhost:8000/uploads/${product.image}`}
+                        className="d-block w-100 carousel-image"
+                        alt={product.name}
+                        onClick={() => openProductDetails(product._id)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+  
+          {/* Carousel Controls */}
+          <button className="carousel-control-prev" type="button" data-bs-target="#multiItemCarousel" data-bs-slide="prev">
+            <span className="carousel-control-prev-icon"></span>
+          </button>
+          <button className="carousel-control-next" type="button" data-bs-target="#multiItemCarousel" data-bs-slide="next">
+            <span className="carousel-control-next-icon"></span>
+          </button>
+        </div>
+      </div>
+    );
+  };
+  
+  
   if (error) {
     return <p className="text-danger text-center">{error}</p>;
   }
@@ -171,53 +235,8 @@ function CustomerProductDetails() {
           </div>
         </div>
       )}
-        
-      {/* 🔹 Bootstrap Multi-Item Carousel at the End */}
-      <div id="multiItemCarousel" className="carousel slide mt-5" data-bs-ride="carousel">
-        <div>
-          <h2 className="carousel-heading">Similar Products</h2>
-        </div>
-        <div className="carousel-inner">
-          <div className="carousel-item active">
-            <div className="row">
-              <div className="col-md-3">
-                <img src={img1} className="d-block w-100 carousel-image" alt="Image 1" />
-              </div>
-              <div className="col-md-3">
-                <img src={img2} className="d-block w-100 carousel-image" alt="Image 2" />
-              </div>
-              <div className="col-md-3">
-                <img src={img3} className="d-block w-100 carousel-image" alt="Image 3" />
-              </div>
-              <div className="col-md-3">
-                <img src={img3} className="d-block w-100 carousel-image" alt="Image 3" />
-              </div>
-            </div>
-          </div>
-          <div className="carousel-item">
-            <div className="row">
-              <div className="col-md-3">
-                <img src={img4} className="d-block w-100 carousel-image" alt="Image 4" />
-              </div>
-              <div className="col-md-3">
-                <img src={img5} className="d-block w-100 carousel-image" alt="Image 5" />
-              </div>
-              <div className="col-md-3">
-                <img src={img5} className="d-block w-100 carousel-image" alt="Image 5" />
-              </div>
-              <div className="col-md-3">
-                <img src={img5} className="d-block w-100 carousel-image" alt="Image 5" />
-              </div>
-            </div>
-          </div>
-        </div>
-        <button className="carousel-control-prev" type="button" data-bs-target="#multiItemCarousel" data-bs-slide="prev">
-          <span className="carousel-control-prev-icon"></span>
-        </button>
-        <button className="carousel-control-next" type="button" data-bs-target="#multiItemCarousel" data-bs-slide="next">
-          <span className="carousel-control-next-icon"></span>
-        </button>
-      </div>
+
+    {renderProducts(fullProductList.slice(0, 8), "SIMILAR PRODUCTS")}
 
     </div>
   );

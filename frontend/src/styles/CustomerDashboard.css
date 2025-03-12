@@ -13,7 +13,6 @@
     width: 100%;
     background: rgba(255, 255, 255, 0.9); /* Adds slight transparency for readability */
     padding: 20px;
-    border-radius: 10px;
 }
 
 /* 🔹 Navbar */
@@ -107,7 +106,6 @@
     justify-content: center;
     align-items: center;
     gap: 10px;
-    margin-bottom: 20px;
 }
 
 /* 🔹 SEARCH INPUTS */
@@ -206,13 +204,27 @@
 /* Ensures uniform height, width, and styling for input fields and dropdowns */
 .search-filter-container input,
 .search-filter-container .dropdown {
-    width: 180px;  /* Match the width of search inputs */
-    height: 40px;  /* Match the height of search inputs */
-    padding: 10px;
-    border-radius: 5px;
-    border: 1px solid #ddd;
-    font-size: 16px;
-    background: white;
+    /* width: 180px;  */
+    background-color: transparent;
+    border: none;
+    font-size: 14px;
+}
+.price-fillter, .clear-fillter , .sort-price, .sort-rating{
+    border: 1px solid #6c757d !important;
+    width: 130px !important;
+    height: 30px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    outline: none;
+}
+.search-icon-btn{
+    border: 1px solid #6c757d !important;
+    border-radius: 4px !important;
+    width: 55px;
+    height: 30px;
+}
+.sort-price{
+    width: 135px !important;
 }
 
 /* 🔹 DROPDOWN CONTAINER */
