@@ -112,3 +112,16 @@
 .quantity-minus, .quantity-plus, .quantity-remove {
   cursor: pointer;
 }
+
+@media screen and (max-width:767px) {
+  .cart-buttons{
+    gap: 10px;
+  }
+  .back-btn, .checkout-btn {
+    
+    padding: 9px 20px;
+  }
+  .cart-content{
+    margin: 0 15px;
+  }
+}

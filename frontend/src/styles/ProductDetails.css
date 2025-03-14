@@ -149,8 +149,12 @@ body {
   font-size: 10px;
 }
 
+.carousel-wrapper{
+  margin-top: 6rem !important;
+}
 .product-details{
   margin-top: auto !important;
+  padding: 35px !important;
 }
 .product-name{
   color: #0072DA !important;
@@ -162,11 +166,12 @@ body {
   color: #002C77 !important;
 }
 .carousel-image{
-  max-height: 320px !important;
+  max-height: 150px !important;
 }
 .carousel-heading{
   margin-bottom: 29px;
   margin-left: 16px;
+  text-align: left !important;
 }
 
 .carousel-control-prev{
@@ -192,7 +197,7 @@ body {
 .carousel-control-prev-icon,
 .carousel-control-next-icon {
   background-image: none !important; /* Remove Bootstrap default */
-  background-color: #002C77 !important; /* Set dark blue color */
+  background-color: #FFA40D !important; /* Set dark blue color */
   width: 40px; /* Adjust icon size */
   height: 40px;
   mask-size: contain;

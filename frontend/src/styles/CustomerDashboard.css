@@ -20,7 +20,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #006D8F ;
+    background: #0072DA ;
     padding: 15px 20px;
     color: white;
     position: sticky;
@@ -95,7 +95,7 @@
 /* 🔹 MAIN CONTENT */
 .main-content {
     flex-grow: 1;
-    padding: 20px;
+     padding: 20px
     /* max-width: calc(100% - 240px); */
 }
 
@@ -237,4 +237,40 @@
 .dropdown {
     text-align: center;
     cursor: pointer;
+}
+.pricefillter-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media screen and (max-width: 767px) {
+    .dashboard-content{
+        padding: 0 ;
+    }
+     .clear-fillter , .sort-price, .sort-rating{
+        width: 105px !important;
+        font-size: 9px !important;
+    }
+    .fillter-warpper{
+        margin-top: 0px !important;
+    }
+    .fillters{
+        max-width: 100%;
+        gap: 5px;
+    }
+    .pricefillter-wrapper{
+        max-width: 100%;
+        display: flex;
+        gap: 5px;
+    }
+    .dropdown{
+        text-align: left !important;
+    }
+    .search-icon-btn{
+        margin-top: 5px;
+    }
+    .product-card{
+        max-width: 100% !important; 
+    }
 }

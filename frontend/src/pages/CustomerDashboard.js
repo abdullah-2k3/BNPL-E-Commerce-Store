@@ -287,7 +287,7 @@ function CustomerDashboard() {
                 ))}
               </select>
             </div>
-
+            <div className="pricefillter-wrapper">
             <input
               type="number"
               placeholder="Min Price"
@@ -319,9 +319,9 @@ function CustomerDashboard() {
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
             </button>
-
-            <div className="d-flex justify-content-between my-2">
-              <div>
+            </div>
+            <div className="d-flex justify-content-between my-2 fillter-warpper">
+              <div className="fillters">
                 <button
                   onClick={clearFilters}
                   className="btn btn-outline-secondary me-2 clear-fillter"

@@ -108,7 +108,7 @@ function CustomerProductDetails() {
     }
   
     return (
-      <div className="mt-5">
+      <div className="mt-5 carousel-wrapper">
         <h2 className="carousel-heading">{title}</h2>
   
         {/* Bootstrap Multi-Item Carousel */}
