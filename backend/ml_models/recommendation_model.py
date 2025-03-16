@@ -94,7 +94,11 @@ class UserProfileBuilder:
     
     def get_order_profile(self, user_id, max_age_days=180):
         """Extract user preferences from order history"""
+        if self.orders.empty or user_id not in self.orders['buyerID'].values:
+            return None
+
         user_orders = self.orders[self.orders['buyerID'] == user_id]
+
         if len(user_orders) == 0:
             return {}
             
@@ -200,7 +204,7 @@ class HybridRecommender:
         except Exception as e:
             return False
     
-    def get_recommendations(self, user_id, top_n=10):
+    def get_recommendations(self, user_id, top_n=20):
         """
         Get recommendations for a user
         """

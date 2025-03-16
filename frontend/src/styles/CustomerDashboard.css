@@ -29,6 +29,14 @@
     z-index: 1000;
 }
 
+.heading {
+    margin-bottom: 20px;
+    font-size: 34px;
+    font-weight: bold;
+    margin-left: 16px;
+}
+
+
 /* 🔹 Welcome Text */
 .navbar .welcome-text {
     font-size: 16px;

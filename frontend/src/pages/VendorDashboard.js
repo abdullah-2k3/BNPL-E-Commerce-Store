@@ -3,152 +3,12 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/ProductSearch.css";
-
-const electronicCategories = [
-  // Computing & Mobile
-  "Laptop", "Smartphone", "Tablet", "Monitor", "Printer", "Projector",  
-  "Smartwatch", "Accessories", "Mouse", "Keyboard",
-
-  // Audio & Video
-  "TV", "Speaker", "Home Theater System", "Headphone", "Earbuds", "Soundbar",  
-  "Microphone", "MP3 Player",
-
-  // Cameras & Imaging
-  "Camera", "Camcorder", "Drone", "Security Camera", "Webcam",  
-
-  // Gaming
-  "Gaming Console", "Gaming Laptop", "Gaming Monitor", "VR Headset",  
-  "Gaming Controller", "Joystick",  
-
-  // Home & Kitchen Electronics
-  "Refrigerator", "Washing Machine", "Microwave", "Air Conditioner",  
-  "Vacuum Cleaner", "Coffee Maker", "Blender", "Toaster", "Dishwasher",  
-  "Electric Kettle", "Food Processor", "Induction Cooktop", "Rice Cooker",  
-
-  // Personal Care Electronics
-  "Trimmer", "Hair Dryer", "Hair Straightener", "Electric Shaver",  
-  "Epilator", "Massager", "Electric Toothbrush",  
-
-  // Smart Home
-  "Smart Light", "Smart Lock", "Smart Plug", "Smart Thermostat",  
-  "Robot Vacuum", "Smart Doorbell",  
-
-  // Others
-  "Power Bank", "UPS", "Surge Protector", "Electric Scooter",  
-  "3D Printer", "Fitness Tracker", "Car Dash Cam"
-];
-
-const categoryPriceRanges = {
-  // Computing & Mobile
-  "Laptop": { min: 80000, max: 600000 },
-  "Smartphone": { min: 30000, max: 400000 },
-  "Tablet": { min: 25000, max: 250000 },
-  "Monitor": { min: 20000, max: 350000 },
-  "Printer": { min: 15000, max: 200000 },
-  "Projector": { min: 50000, max: 800000 },
-  "Smartwatch": { min: 10000, max: 150000 },
-  "Accessories": { min: 2000, max: 50000 },
-  "Mouse": { min: 3000, max: 50000 },
-  "Keyboard": { min: 5000, max: 80000 },
-
-  // Audio & Video
-  "TV": { min: 50000, max: 1200000 },
-  "Speaker": { min: 5000, max: 250000 },
-  "Home Theater System": { min: 50000, max: 600000 },
-  "Headphone": { min: 5000, max: 150000 },
-  "Earbuds": { min: 5000, max: 50000 },
-  "Soundbar": { min: 30000, max: 300000 },
-  "Microphone": { min: 8000, max: 200000 },
-  "MP3 Player": { min: 5000, max: 70000 },
-
-  // Cameras & Imaging
-  "Camera": { min: 70000, max: 1200000 },
-  "Camcorder": { min: 50000, max: 500000 },
-  "Drone": { min: 100000, max: 1200000 },
-  "Security Camera": { min: 10000, max: 200000 },
-  "Webcam": { min: 5000, max: 80000 },
-
-  // Gaming
-  "Gaming Console": { min: 80000, max: 250000 },
-  "Gaming Laptop": { min: 200000, max: 700000 },
-  "Gaming Monitor": { min: 40000, max: 500000 },
-  "VR Headset": { min: 50000, max: 400000 },
-  "Gaming Controller": { min: 10000, max: 70000 },
-  "Joystick": { min: 10000, max: 50000 },
-
-  // Home & Kitchen Electronics
-  "Refrigerator": { min: 100000, max: 800000 },
-  "Washing Machine": { min: 70000, max: 500000 },
-  "Microwave": { min: 20000, max: 200000 },
-  "Air Conditioner": { min: 150000, max: 700000 },
-  "Vacuum Cleaner": { min: 30000, max: 250000 },
-  "Coffee Maker": { min: 10000, max: 100000 },
-  "Blender": { min: 5000, max: 50000 },
-  "Toaster": { min: 5000, max: 30000 },
-  "Dishwasher": { min: 150000, max: 600000 },
-  "Electric Kettle": { min: 5000, max: 50000 },
-  "Food Processor": { min: 20000, max: 150000 },
-  "Induction Cooktop": { min: 50000, max: 300000 },
-  "Rice Cooker": { min: 10000, max: 100000 },
-
-  // Personal Care Electronics
-  "Trimmer": { min: 5000, max: 50000 },
-  "Hair Dryer": { min: 5000, max: 50000 },
-  "Hair Straightener": { min: 8000, max: 70000 },
-  "Electric Shaver": { min: 10000, max: 100000 },
-  "Epilator": { min: 10000, max: 80000 },
-  "Massager": { min: 10000, max: 150000 },
-  "Electric Toothbrush": { min: 8000, max: 50000 },
-
-  // Smart Home
-  "Smart Light": { min: 3000, max: 15000 },
-  "Smart Lock": { min: 20000, max: 150000 },
-  "Smart Plug": { min: 3000, max: 15000 },
-  "Smart Thermostat": { min: 30000, max: 150000 },
-  "Robot Vacuum": { min: 100000, max: 600000 },
-  "Smart Doorbell": { min: 20000, max: 100000 },
-
-  // Others
-  "Power Bank": { min: 5000, max: 50000 },
-  "UPS": { min: 30000, max: 500000 },
-  "Surge Protector": { min: 5000, max: 20000 },
-  "Electric Scooter": { min: 100000, max: 800000 },
-  "3D Printer": { min: 200000, max: 1000000 },
-  "Fitness Tracker": { min: 8000, max: 100000 },
-  "Car Dash Cam": { min: 15000, max: 150000 }
-};
-
-
-const electronicBrands = [
-  // Computing & Mobile
-  "Apple", "Samsung", "Sony", "LG", "Dell", "HP", "Lenovo", "Asus",
-  "Acer", "MSI", "Google", "Microsoft", "Razer",  
-
-  // Audio & Video
-  "Bose", "JBL", "Sony", "Sennheiser", "Beats", "Harman Kardon",  
-  "Bang & Olufsen", "Marshall", "Anker", "Shure",  
-
-  // Cameras & Imaging
-  "Canon", "Nikon", "GoPro", "Sony", "DJI", "Fujifilm",  
-  "Panasonic", "Olympus", "Leica",  
-
-  // Gaming
-  "PlayStation", "Xbox", "Nintendo", "Logitech", "SteelSeries",  
-  "Corsair", "HyperX", "Razer", "Alienware",  
-
-  // Home & Kitchen Electronics
-  "Whirlpool", "Haier", "Bosch", "Philips", "Panasonic",  
-  "Electrolux", "KitchenAid", "Tefal", "Morphy Richards",  
-  "Black+Decker", "Dyson", "Miele",  
-
-  // Personal Care Electronics
-  "Braun", "Philips", "Remington", "Wahl", "Panasonic",  
-  "Oral-B", "Beurer",  
-
-  // Smart Home & Others
-  "Ring", "Nest", "Eufy", "TP-Link", "Amazon", "Google Nest",  
-  "Wyze", "iRobot", "Ecobee", "Blink", "Arlo"  
-];
+import "../styles/VendorDashboard.css";
+import {
+  electronicCategories,
+  categoryPriceRanges,
+  electronicBrands,
+} from "../components/vendorData";
 
 function VendorDashboard() {
   const firstName = localStorage.getItem("firstName");
@@ -223,8 +83,8 @@ function VendorDashboard() {
       const matchesKeyword = keyword
         ? product.name.toLowerCase().includes(keyword.toLowerCase())
         : true;
-        const matchesCategory = category ? product.category === category : true;
-        const matchesBrand = brand ? product.brand === brand : true;
+      const matchesCategory = category ? product.category === category : true;
+      const matchesBrand = brand ? product.brand === brand : true;
       const matchesMinPrice = minPrice
         ? product.price >= Number(minPrice)
         : true;
@@ -392,9 +252,7 @@ function VendorDashboard() {
       alert("Product updated successfully");
 
       const updatedProducts = fullProductList.map((product) =>
-        product._id === editedProduct._id
-          ? response.data.product
-          : product
+        product._id === editedProduct._id ? response.data.product : product
       );
       setFullProductList(updatedProducts);
       setFilteredProducts(updatedProducts);
@@ -449,8 +307,8 @@ function VendorDashboard() {
       setMinPrice(categoryPriceRanges[category].min);
       setMaxPrice(categoryPriceRanges[category].max);
     } else {
-      setMinPrice('');
-      setMaxPrice('');
+      setMinPrice("");
+      setMaxPrice("");
     }
   }, [category]);
 
@@ -469,18 +327,20 @@ function VendorDashboard() {
 
   return (
     <div className="container my-4">
-      <div className="d-flex justify-content-between align-items-center">
-      <h2>Welcome {firstName} {surname}</h2>
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h2>
+          Welcome {firstName} {surname}
+        </h2>
         <div>
           {/* Button to navigate to Vender Orders */}
           <button
-            onClick={() => navigate('/venderorders')}
+            onClick={() => navigate("/venderorders")}
             className="btn btn-primary me-2"
           >
             My Orders
           </button>
           <button
-            onClick={() => navigate('/venderanalytics')}
+            onClick={() => navigate("/venderanalytics")}
             className="btn btn-primary me-2"
           >
             Analytics
@@ -497,52 +357,77 @@ function VendorDashboard() {
         </div>
       </div>
 
-      <div className="row my-3">
-        <div className="col-md-3">
+      <div className="filter-container">
+        <div className="filter-row">
           <input
             type="text"
-            placeholder="Search"
+            placeholder="Search..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            className="form-control mb-2"
+            className="filter-input"
           />
-        </div>
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">Select Category</option>
-          {electronicCategories.map((cat) => (
-            <option key={cat} value={cat}>{cat}</option>
-          ))}
-        </select>
-        <select value={brand} onChange={(e) => setBrand(e.target.value)}>
-          <option value="">Select Brand</option>
-          {electronicBrands.map((br) => (
-            <option key={br} value={br}>{br}</option>
-          ))}
-        </select>
-        <div className="col-md-3">
-          <div className="d-flex">
+
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="filter-select"
+          >
+            <option value="">Select Category</option>
+            {electronicCategories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={brand}
+            onChange={(e) => setBrand(e.target.value)}
+            className="filter-select"
+          >
+            <option value="">Select Brand</option>
+            {electronicBrands.map((br) => (
+              <option key={br} value={br}>
+                {br}
+              </option>
+            ))}
+          </select>
+
+          <div className="filter-price">
             <input
               type="number"
               placeholder="Min Price"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
-              className="form-control me-2"
+              className="filter-input"
             />
+            <span className="price-separator">—</span>
             <input
               type="number"
               placeholder="Max Price"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="form-control"
+              className="filter-input"
             />
           </div>
+
+          <button className="filter-btn" onClick={applyFilters}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
         </div>
-        <button className="search-icon-btn" onClick={applyFilters}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </button>
       </div>
 
       <div className="d-flex justify-content-between my-2">
@@ -587,26 +472,34 @@ function VendorDashboard() {
               </div>
               <div className="modal-body">
                 <form>
-                  {["name", "price", "description", "inventory_left"].map((field) => (
-                    <div className="mb-3" key={field}>
-                      <label className="form-label" htmlFor={field}>
-                        {field.charAt(0).toUpperCase() + field.slice(1)}
-                      </label>
-                      <input
-                        type={field === "price" || field === "inventory_left" ? "number" : "text"}
-                        className="form-control"
-                        id={field}
-                        name={field}
-                        value={newProduct[field]}
-                        onChange={handleAddProductChange}
-                        required
-                      />
-                    </div>
-                  ))}
+                  {["name", "price", "description", "inventory_left"].map(
+                    (field) => (
+                      <div className="mb-3" key={field}>
+                        <label className="form-label" htmlFor={field}>
+                          {field.charAt(0).toUpperCase() + field.slice(1)}
+                        </label>
+                        <input
+                          type={
+                            field === "price" || field === "inventory_left"
+                              ? "number"
+                              : "text"
+                          }
+                          className="form-control"
+                          id={field}
+                          name={field}
+                          value={newProduct[field]}
+                          onChange={handleAddProductChange}
+                          required
+                        />
+                      </div>
+                    )
+                  )}
 
                   {/* Category Dropdown */}
                   <div className="mb-3">
-                    <label className="form-label" htmlFor="category">Category</label>
+                    <label className="form-label" htmlFor="category">
+                      Category
+                    </label>
                     <select
                       className="form-control"
                       id="category"
@@ -626,7 +519,9 @@ function VendorDashboard() {
 
                   {/* Brand Dropdown */}
                   <div className="mb-3">
-                    <label className="form-label" htmlFor="brand">Brand</label>
+                    <label className="form-label" htmlFor="brand">
+                      Brand
+                    </label>
                     <select
                       className="form-control"
                       id="brand"
@@ -646,7 +541,9 @@ function VendorDashboard() {
 
                   {/* File input for image */}
                   <div className="mb-3">
-                    <label className="form-label" htmlFor="image">Product Image</label>
+                    <label className="form-label" htmlFor="image">
+                      Product Image
+                    </label>
                     <input
                       type="file"
                       className="form-control"
@@ -660,8 +557,15 @@ function VendorDashboard() {
                 </form>
               </div>
               <div className="modal-footer">
-                <button className="btn btn-secondary" onClick={() => setShowAddProductModal(false)}>Cancel</button>
-                <button className="btn btn-primary" onClick={handleAddProduct}>Add Product</button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setShowAddProductModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="btn btn-primary" onClick={handleAddProduct}>
+                  Add Product
+                </button>
               </div>
             </div>
           </div>
@@ -683,26 +587,34 @@ function VendorDashboard() {
               </div>
               <div className="modal-body">
                 <form>
-                  {["name", "price", "description", "inventory_left"].map((field) => (
-                    <div className="mb-3" key={field}>
-                      <label className="form-label" htmlFor={field}>
-                        {field.charAt(0).toUpperCase() + field.slice(1)}
-                      </label>
-                      <input
-                        type={field === "price" || field === "inventory_left" ? "number" : "text"}
-                        className="form-control"
-                        id={field}
-                        name={field}
-                        value={editedProduct[field]}
-                        onChange={handleEditInputChange}
-                        required
-                      />
-                    </div>
-                  ))}
+                  {["name", "price", "description", "inventory_left"].map(
+                    (field) => (
+                      <div className="mb-3" key={field}>
+                        <label className="form-label" htmlFor={field}>
+                          {field.charAt(0).toUpperCase() + field.slice(1)}
+                        </label>
+                        <input
+                          type={
+                            field === "price" || field === "inventory_left"
+                              ? "number"
+                              : "text"
+                          }
+                          className="form-control"
+                          id={field}
+                          name={field}
+                          value={editedProduct[field]}
+                          onChange={handleEditInputChange}
+                          required
+                        />
+                      </div>
+                    )
+                  )}
 
                   {/* Category Dropdown */}
                   <div className="mb-3">
-                    <label className="form-label" htmlFor="category">Category</label>
+                    <label className="form-label" htmlFor="category">
+                      Category
+                    </label>
                     <select
                       className="form-control"
                       id="category"
@@ -722,7 +634,9 @@ function VendorDashboard() {
 
                   {/* Brand Dropdown */}
                   <div className="mb-3">
-                    <label className="form-label" htmlFor="brand">Brand</label>
+                    <label className="form-label" htmlFor="brand">
+                      Brand
+                    </label>
                     <select
                       className="form-control"
                       id="brand"
@@ -759,7 +673,10 @@ function VendorDashboard() {
                           className="btn btn-danger"
                           onClick={(e) => {
                             e.preventDefault();
-                            setEditedProduct((prev) => ({ ...prev, image: null }));
+                            setEditedProduct((prev) => ({
+                              ...prev,
+                              image: null,
+                            }));
                           }}
                         >
                           Remove Image
@@ -770,7 +687,9 @@ function VendorDashboard() {
 
                   {/* Option to Upload a New Image */}
                   <div className="mb-3">
-                    <label className="form-label" htmlFor="newImage">Upload New Image</label>
+                    <label className="form-label" htmlFor="newImage">
+                      Upload New Image
+                    </label>
                     <input
                       type="file"
                       className="form-control"
@@ -778,15 +697,25 @@ function VendorDashboard() {
                       name="newImage"
                       accept="image/*"
                       onChange={(e) =>
-                        setEditedProduct((prev) => ({ ...prev, newImage: e.target.files[0] }))
+                        setEditedProduct((prev) => ({
+                          ...prev,
+                          newImage: e.target.files[0],
+                        }))
                       }
                     />
                   </div>
                 </form>
               </div>
               <div className="modal-footer">
-                <button className="btn btn-secondary" onClick={() => setShowEditProductModal(false)}>Cancel</button>
-                <button className="btn btn-primary" onClick={handleSaveEdit}>Save Changes</button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setShowEditProductModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="btn btn-primary" onClick={handleSaveEdit}>
+                  Save Changes
+                </button>
               </div>
             </div>
           </div>
@@ -843,7 +772,7 @@ function VendorDashboard() {
               <div className="d-flex justify-content-between mt-2 px-3">
                 {/* Inventory adjustment */}
                 <div className="d-flex justify-content-between mt-2 px-3">
-                <input
+                  <input
                     type="number"
                     value={inventoryChange[product._id] || ""}
                     onChange={(e) => {

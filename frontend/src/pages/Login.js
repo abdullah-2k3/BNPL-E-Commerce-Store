@@ -1,29 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-import '../styles/logins.css';
-import loginImage from '../login-image.jpg'; // ✅ Import the image
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import "../styles/logins.css";
+import loginImage from "../login-image.jpg"; // ✅ Import the image
 
 function Login() {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
-    username: '',
-    password: '',
+    username: "",
+    password: "",
   });
-  const [otp, setOtp] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (localStorage.getItem('authToken')) {
-      const role = localStorage.getItem('role');
-      if (role === 'vendor') {
-        navigate('/vendordashboard');
+    if (localStorage.getItem("authToken")) {
+      const role = localStorage.getItem("role");
+      if (role === "vendor") {
+        navigate("/vendordashboard");
       } else {
-        navigate('/customerdashboard');
+        navigate("/customerdashboard");
       }
     }
   }, [navigate]);
@@ -43,58 +43,66 @@ function Login() {
     const { username, password } = formData;
 
     if (!username || !password) {
-      setError('Both username and password are required.');
+      setError("Both username and password are required.");
       return;
     }
 
     try {
-      const response = await axios.post('http://localhost:8000/auth/sendOtp', { username, password });
+      const response = await axios.post("http://localhost:8000/auth/sendOtp", {
+        username,
+        password,
+      });
 
-      if (response.data.message === 'OTP sent to your email.') {
+      if (response.data.message === "OTP sent to your email.") {
         setStep(2);
-        setSuccess('OTP sent to your registered email.');
+        setSuccess("OTP sent to your registered email.");
         setFormData((prev) => ({
           ...prev,
           email: response.data.email,
         }));
-        setError('');
+        setError("");
       } else {
-        setError('Failed to send OTP. Please try again.');
+        setError("Failed to send OTP. Please try again.");
       }
     } catch (error) {
-      setError(error.response?.data?.error || 'Server error. Please try again.');
+      setError(
+        error.response?.data?.error || "Server error. Please try again."
+      );
     }
   };
 
   const handleVerifyOtp = async () => {
     if (!otp) {
-      setError('Please enter the OTP sent to your email.');
+      setError("Please enter the OTP sent to your email.");
       return;
     }
 
     try {
-      const response = await axios.post('http://localhost:8000/auth/verifyOtp', {
-        email: formData.email,
-        otp,
-      });
+      const response = await axios.post(
+        "http://localhost:8000/auth/verifyOtp",
+        {
+          email: formData.email,
+          otp,
+        }
+      );
 
       const { token, role, userId, email, firstName, surname } = response.data;
-      localStorage.setItem('authToken', token);
-      localStorage.setItem('role', role);
-      localStorage.setItem('userId', userId);
-      localStorage.setItem('email', email);
-      localStorage.setItem('firstName', firstName);
-      localStorage.setItem('surname', surname);
+      localStorage.setItem("authToken", token);
+      localStorage.setItem("role", role);
+      localStorage.setItem("userId", userId);
+      localStorage.setItem("email", email);
+      localStorage.setItem("firstName", firstName);
+      localStorage.setItem("surname", surname);
 
-      if (role === 'customer') {
-        navigate('/customerdashboard');
-      } else if (role === 'vendor') {
-        navigate('/vendordashboard');
+      if (role === "customer") {
+        navigate("/customerdashboard");
+      } else if (role === "vendor") {
+        navigate("/vendordashboard");
       } else {
-        setError('Unrecognized role. Please contact support.');
+        setError("Unrecognized role. Please contact support.");
       }
     } catch (error) {
-      setError(error.response?.data?.error || 'Failed to verify OTP.');
+      setError(error.response?.data?.error || "Failed to verify OTP.");
     }
   };
 
@@ -102,8 +110,12 @@ function Login() {
     <div className="login-page">
       {/* 🔹 Navbar */}
       <nav className="custom-navbar">
-        <Link to="/" className="nav-link">Home</Link>
-        <Link to="/contact" className="nav-link">Contact Us</Link>
+        <Link to="/" className="nav-link">
+          Home
+        </Link>
+        <Link to="/contact" className="nav-link">
+          Contact Us
+        </Link>
       </nav>
 
       <div className="login-container">
@@ -121,10 +133,26 @@ function Login() {
                 {error && <p className="error-message">{error}</p>}
                 {success && <p className="success-message">{success}</p>}
 
-                <input type="text" name="username" placeholder="Username" value={formData.username} onChange={handleChange} required />
-                <input type="password" name="password" placeholder="Password" value={formData.password} onChange={handleChange} required />
+                <input
+                  type="text"
+                  name="username"
+                  placeholder="Username"
+                  value={formData.username}
+                  onChange={handleChange}
+                  required
+                />
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="Password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
 
-                <button type="submit" className="btn-primary">Login</button>
+                <button type="submit" className="btn-primary">
+                  Login
+                </button>
               </form>
             ) : (
               <div>
@@ -132,14 +160,24 @@ function Login() {
                 {error && <p className="error-message">{error}</p>}
                 {success && <p className="success-message">{success}</p>}
 
-                <input type="text" placeholder="Enter OTP" value={otp} onChange={handleOtpChange} required />
-                <button onClick={handleVerifyOtp} className="btn-primary">Verify OTP</button>
+                <input
+                  type="text"
+                  placeholder="Enter OTP"
+                  value={otp}
+                  onChange={handleOtpChange}
+                  required
+                />
+                <button onClick={handleVerifyOtp} className="btn-primary">
+                  Verify OTP
+                </button>
               </div>
             )}
 
             <div className="signup-redirect">
               <p>Don't have an account?</p>
-              <Link to="/signup" className="btn-secondary">Sign Up</Link>
+              <Link to="/signup" className="btn-secondary">
+                Sign Up
+              </Link>
             </div>
           </div>
         </div>

@@ -1,27 +1,30 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { SearchContext } from "../components/SearchContext";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/CustomerDashboard.css";
 import bannerImage from "../customerdashboard-image.jpg";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
-import { electronicBrands, electronicCategories } from "../components/productData";
+import {
+  electronicBrands,
+  electronicCategories,
+} from "../components/productData";
 // import Recommendations from '../components/Recommendations';
-
 
 function CustomerDashboard() {
   const userId = localStorage.getItem("userId");
   const firstName = localStorage.getItem("firstName");
   const surname = localStorage.getItem("surname");
-  const [keyword, setKeyword] = useState("");
+  const { keyword, setKeyword } = useContext(SearchContext);
   const [category, setCategory] = useState("");
   const [brand, setBrand] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [fullProductList, setFullProductList] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
+  const { fullProductList, setFullProductList } = useContext(SearchContext);
+  const { filteredProducts, setFilteredProducts } = useContext(SearchContext);
   const [recommendedProducts, setRecommendedProducts] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [error, setError] = useState("");
@@ -32,8 +35,12 @@ function CustomerDashboard() {
   const navigate = useNavigate();
   const productGridRef = useRef(null);
   const allRecommendedProducts = useRef(null);
+  const [searchParams] = useSearchParams();
+  const searchQuery = searchParams.get("search");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchProducts = async () => {
       try {
         const response = await axios.get(
@@ -41,6 +48,10 @@ function CustomerDashboard() {
         );
         setFullProductList(response.data.products);
         setFilteredProducts(response.data.products);
+
+        if (keyword) {
+          setTimeout(() => applyFilters(), 0);
+        }
         setError("");
       } catch (err) {
         console.error("Error fetching products:", err);
@@ -77,7 +88,9 @@ function CustomerDashboard() {
     fetchProducts();
     fetchRecommendations();
     fetchCart();
-  }, [userId]);
+
+    return () => controller.abort();
+  }, [userId, keyword]);
 
   // 🔹 Scroll to product grid when 'Shop Now' button is clicked
   const scrollToProducts = () => {
@@ -142,7 +155,6 @@ function CustomerDashboard() {
     }
   };
 
-
   // 🔹 Clear Filters
   const clearFilters = () => {
     setKeyword("");
@@ -184,15 +196,14 @@ function CustomerDashboard() {
     });
   };
 
-  
   // 🔹 Open product details page
   const openProductDetails = (productId) => {
     navigate(`/customerproduct/${productId}`);
   };
 
   const renderProducts = (products, title) => (
-    <div style={{ padding: "5px" }}>
-      <h1>{title}</h1>
+    <div className="container-fluid" style={{ padding: "5px" }}>
+      <h1 className="heading">{title}</h1>
 
       <div ref={productGridRef} className="product-grid">
         {error && <p className="text-danger">{error}</p>}
@@ -245,8 +256,6 @@ function CustomerDashboard() {
         cartItemCount={cartItems.length}
         firstName={firstName}
         surname={surname}
-        keyword={keyword} setKeyword={setKeyword}
-       applyFilters={applyFilters}
       />
       <div className="dashboard-content">
         <div className="main-content">
@@ -288,37 +297,37 @@ function CustomerDashboard() {
               </select>
             </div>
             <div className="pricefillter-wrapper">
-            <input
-              type="number"
-              placeholder="Min Price"
-              className="price-fillter"
-              value={minPrice}
-              onChange={(e) => setMinPrice(e.target.value)}
-            />
-            <input
-              type="number"
-              placeholder="Max Price"
-              className="price-fillter"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-            />
+              <input
+                type="number"
+                placeholder="Min Price"
+                className="price-fillter"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+              />
+              <input
+                type="number"
+                placeholder="Max Price"
+                className="price-fillter"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+              />
 
-            <button className="search-icon-btn" onClick={applyFilters}>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="black"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </button>
+              <button className="search-icon-btn" onClick={applyFilters}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="black"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </button>
             </div>
             <div className="d-flex justify-content-between my-2 fillter-warpper">
               <div className="fillters">
@@ -374,6 +383,7 @@ function CustomerDashboard() {
 
           {/* Render Recommended Products if available */}
           {recommendedProducts &&
+            recommendedProducts.length > 0 &&
             renderProducts(recommendedProducts, "For You")}
 
           <div class="mt-3"></div>

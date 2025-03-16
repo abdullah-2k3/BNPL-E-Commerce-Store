@@ -45,7 +45,7 @@ def get_recommendations(user_id: str, top_n: int = 10) -> List[Dict[str, Any]]:
     try:
         # Load the model
         model_data = load_model()
-        if not model_data:
+        if not model_data or not isinstance(model_data, dict):
             logger.error("Failed to load recommendation model")
             return []
 

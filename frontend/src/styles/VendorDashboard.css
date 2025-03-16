@@ -13,29 +13,6 @@
     width: 100%;
     background: rgba(255, 255, 255, 0.9); /* Adds slight transparency for readability */
     padding: 20px;
-    border-radius: 10px;
-}
-
-/* 🔹 Navbar */
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: linear-gradient(135deg, #0088A9, #006D8F);
-    padding: 15px 20px;
-    color: white;
-    position: sticky;
-    top: 0;
-    width: 100%;
-    z-index: 1000;
-}
-
-/* 🔹 Welcome Text */
-.navbar .welcome-text {
-    font-size: 16px;
-    font-weight: bold;
-    color: white;
-    margin-left: 15px;
 }
 
 /* 🔹 Banner */
@@ -78,26 +55,11 @@
     transform: scale(1.08);
 }
 
-/* 🔹 SIDEBAR */
-.sidebar {
-    background: linear-gradient(135deg, #0088A9, #006D8F); /* Modern blue-turquoise */
-    padding: 20px;
-    min-height: 100vh;
-    width: 240px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    box-shadow: 3px 0px 10px rgba(0, 0, 0, 0.2);
-    border-radius: 0px 15px 15px 0px;
-}
-
 /* 🔹 MAIN CONTENT */
 .main-content {
     flex-grow: 1;
-    padding: 20px;
-    max-width: calc(100% - 240px);
+     padding: 20px
+    /* max-width: calc(100% - 240px); */
 }
 
 /* 🔹 SEARCH FILTER CONTAINER */
@@ -214,4 +176,72 @@
 .dropdown {
     text-align: center;
     cursor: pointer;
+}
+
+/* Filter Container */
+.filter-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+/* Flex Row */
+.filter-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Inputs & Selects */
+.filter-input,
+.filter-select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease-in-out;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+}
+
+/* Price Inputs */
+.filter-price {
+  display: flex;
+  align-items: center;
+}
+
+.price-separator {
+  margin: 0 10px;
+  font-weight: bold;
+  color: #555;
+}
+
+/* Search Button */
+.filter-btn {
+  background: #007bff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: 0.3s ease;
+}
+
+.filter-btn:hover {
+  background: #0056b3;
+}
+
+.filter-btn svg {
+  stroke: white;
 }

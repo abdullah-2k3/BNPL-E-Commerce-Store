@@ -1,14 +1,8 @@
 /* 🔹 MAIN CONTAINER - BLUE BACKGROUND */
-body {
- background-color: #fff; /* Matches sidebar & navbar */
-  padding: 20px;
-}
 
 /* 🔹 PRODUCT DETAILS CONTAINER */
 .product-container {
   max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
   background: white;
   border-radius: 12px;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
@@ -20,11 +14,10 @@ body {
   display: inline-block;
   background: #0088A9;
   color: white;
-  padding: 10px 15px;
   border-radius: 8px;
   text-decoration: none;
   font-weight: bold;
-  margin-bottom: 20px;
+  margin-top: 20px;
   transition: background 0.3s;
 }
 
@@ -73,6 +66,7 @@ body {
   margin-bottom: 20px;
   font-size: 24px;
   font-weight: bold;
+  margin-left: 16px;
 }
 
 .carousel-image {
