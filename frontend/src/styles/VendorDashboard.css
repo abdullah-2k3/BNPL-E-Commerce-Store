@@ -245,3 +245,60 @@
 .filter-btn svg {
   stroke: white;
 }
+.product-card .btn-primary {
+    width: 100% !important;
+    padding: 6px !important;
+    font-size: 15px !important; 
+    font-weight: bold !important;
+    border-radius: 15px !important;
+    background: linear-gradient(45deg, #f79d05, #ffc461) !important;
+    color: #fff !important;
+    transition: 0.3s !important;
+}
+
+.shop-now-btn {
+    position: absolute;
+    background: linear-gradient(45deg, #f79d05, #ffc461) !important;
+    color: white;
+    font-weight: 700;
+    padding: 7px 30px;
+    font-size: 18px;
+    border-radius: 25px; /* Oval shape */
+    border: none;
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.shop-now-btn:hover {
+    background-color: #e6b800;
+    transform: scale(1.08);
+}
+
+.search-filter-container .dropdown {
+    background-color: transparent;
+    border: none;
+    font-size: 14px;    
+    outline: none;
+}
+
+.price-fillter, .clear-fillter, .sort-price, .sort-rating {
+    border: 1px solid #6c757d !important;
+    width: 130px !important;
+    height: 30px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    outline: none;
+}
+
+.search-filter-container input {
+    width: 180px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+}
+
+.sort-price {
+    width: 135px !important;
+}
