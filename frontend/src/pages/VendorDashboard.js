@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/ProductSearch.css";
 import "../styles/VendorDashboard.css";
+import "../styles/Navbar.css";
+import { FiLogOut, FiMenu, FiSearch } from "react-icons/fi";
+
 import {
   electronicCategories,
   categoryPriceRanges,
@@ -38,6 +41,7 @@ function VendorDashboard() {
     inventory_left: "",
   });
   const navigate = useNavigate();
+
   const [newProduct, setNewProduct] = useState({
     name: "",
     price: "",
@@ -48,7 +52,8 @@ function VendorDashboard() {
     inventory_left: "",
     rating: 5,
   });
-
+  
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const fetchVendorProducts = async () => {
       const vendorId = localStorage.getItem("userId");
@@ -326,12 +331,20 @@ function VendorDashboard() {
   };
 
   return (
-    <div className="container my-4">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2>
-          Welcome {firstName} {surname}
-        </h2>
-        <div>
+    <>
+    <nav className="navbar">
+            {/* Mobile Navbar */}
+            <div className="mobile-nav">
+              <div className="mobile-header">
+                <button
+                  className="navbar-toggler"
+                  type="button"
+                  onClick={() => setMenuOpen(!menuOpen)}
+                >
+                  <FiMenu className="text-white" size={25} />
+                </button>
+                <div>
+                <div>
           {/* Button to navigate to Vender Orders */}
           <button
             onClick={() => navigate("/venderorders")}
@@ -355,22 +368,86 @@ function VendorDashboard() {
             Logout
           </button>
         </div>
-      </div>
-
-      <div className="filter-container">
-        <div className="filter-row">
-          <input
-            type="text"
-            placeholder="Search..."
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            className="filter-input"
-          />
-
-          <select
+                </div>
+                <div className="mobile-search">
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    className="search-bar"
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                  />
+                  {/* <button className="search-btn" onClick={handleSearch}>
+                    <FiSearch size={20} />
+                  </button> */}
+                </div>
+              </div>
+    
+              {/* Mobile Menu */}
+              <div className={`mobile-menu ${menuOpen ? "show" : ""}`}>
+                <ul>
+                  <li>
+                    <button onClick={handleLogout} className="logout-icon">
+                      <FiLogOut size={20} />
+                      Logout
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+    
+            {/* Desktop Navbar */}
+            <div className="desktop-nav">
+              <div className="vender-buttons">  
+                {/* Button to navigate to Vender Orders */}
+                <button
+                  onClick={() => navigate("/venderorders")}
+                  className="btn btn-primary me-2 vendor-btn"
+                >
+                  My Orders
+                </button>
+                <button
+                  onClick={() => navigate("/venderanalytics")}
+                  className="btn btn-primary me-2 vendor-btn"
+                >
+                  Analytics
+                </button>
+                <button
+                  onClick={() => setShowAddProductModal(true)}
+                  className="btn btn-primary me-2 vendor-btn"
+                >
+                  Add Product
+                </button>
+              </div>
+              <div className="center-section">
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  className="search-bar"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                />
+                <button className="search-btn" onClick={applyFilters}>
+                  <FiSearch size={20} />
+                </button>
+              </div>
+              <div className="right-section">
+                <span className="welcome-text">
+                  {firstName} {surname}
+                </span>
+                <button onClick={handleLogout} className="logout-icon">
+                  <FiLogOut size={20} />
+                </button>
+              </div>
+            </div>
+    </nav>
+    <div className="container my-4">
+      <div className="search-filter-container">
+        <div className="dropdown-container">
+        <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="filter-select"
+            className="dropdown"
           >
             <option value="">Select Category</option>
             {electronicCategories.map((cat) => (
@@ -383,7 +460,7 @@ function VendorDashboard() {
           <select
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            className="filter-select"
+            className="dropdown"
           >
             <option value="">Select Brand</option>
             {electronicBrands.map((br) => (
@@ -392,14 +469,15 @@ function VendorDashboard() {
               </option>
             ))}
           </select>
-
-          <div className="filter-price">
+        </div>
+          
+        <div className="pricefillter-wrapper">
             <input
               type="number"
               placeholder="Min Price"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
-              className="filter-input"
+              className="price-fillter"
             />
             <span className="price-separator">—</span>
             <input
@@ -407,56 +485,42 @@ function VendorDashboard() {
               placeholder="Max Price"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="filter-input"
+              className="price-fillter"
             />
-          </div>
-
-          <button className="filter-btn" onClick={applyFilters}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </button>
         </div>
-      </div>
+        <div className="d-flex justify-content-between my-2 fillter-warpper">
+              <div className="fillters">
+                <button
+                  onClick={clearFilters}
+                  className="btn btn-outline-secondary me-2 clear-fillter"
+                >
+                  Clear Filters
+                </button>
+                <button
+                  onClick={() =>
+                    setSortBy(sortBy === "price" ? "rating" : "price")
+                  }
+                  className="btn btn-outline-primary sort-rating"
+                >
+                  Sort by {sortBy === "price" ? "Rating" : "Price"}
+                </button>
+                {sortBy === "price" && (
+                  <button
+                    onClick={() =>
+                      setPriceSortOrder(
+                        priceSortOrder === "asc" ? "desc" : "asc"
+                      )
+                    }
+                    className="btn btn-outline-primary ms-2 sort-price"
+                  >
+                    Price:{" "}
+                    {priceSortOrder === "asc" ? "Low to High" : "High to Low"}
+                  </button>
+                )}
+              </div>
+            </div>
 
-      <div className="d-flex justify-content-between my-2">
-        <div>
-          <button
-            onClick={clearFilters}
-            className="btn btn-outline-secondary me-2"
-          >
-            Clear Filters
-          </button>
-          <button
-            onClick={() => setSortBy(sortBy === "price" ? "rating" : "price")}
-            className="btn btn-outline-primary"
-          >
-            Sort by {sortBy === "price" ? "Rating" : "Price"}
-          </button>
-          {sortBy === "price" && (
-            <button
-              onClick={() =>
-                setPriceSortOrder(priceSortOrder === "asc" ? "desc" : "asc")
-              }
-              className="btn btn-outline-primary ms-2"
-            >
-              Price: {priceSortOrder === "asc" ? "Low to High" : "High to Low"}
-            </button>
-          )}
-        </div>
       </div>
-
       {/* Add Product Modal */}
       {showAddProductModal && (
         <div className="modal d-block" tabIndex="-1">
@@ -730,7 +794,7 @@ function VendorDashboard() {
           <div className="col-md-4 mb-4" key={product._id}>
             {/* Display alert if inventory is less than 10 */}
             {product.inventory_left <= 10 && (
-              <div className="alert alert-warning mb-0" role="alert">
+              <div className="alert alert-warning mb-0 " role="alert">
                 Inventory is low! Only {product.inventory_left} items left.
               </div>
             )}
@@ -746,7 +810,7 @@ function VendorDashboard() {
                     src={`http://localhost:8000/uploads/${product.image}`} // URL to access the uploaded image
                     className="card-img-top"
                     alt={product.name}
-                    style={{ height: "200px", objectFit: "cover" }}
+                    style={{ height: "200px", objectFit: "cover", marginBottom: "25px" }}
                   />
                 )}
 
@@ -769,9 +833,8 @@ function VendorDashboard() {
                 </p>
               </div>
 
-              <div className="d-flex justify-content-between mt-2 px-3">
                 {/* Inventory adjustment */}
-                <div className="d-flex justify-content-between mt-2 px-3">
+                <div className="inventorybtn-wrapper">
                   <input
                     type="number"
                     value={inventoryChange[product._id] || ""}
@@ -779,12 +842,12 @@ function VendorDashboard() {
                       const value = Math.max(0, parseInt(e.target.value) || 0);
                       handleInventoryInputChange(product._id, value);
                     }}
-                    className="form-control"
+                    className="form-control inventory-btn"
                     min="1"
                     placeholder="Enter amount"
                   />
                   <button
-                    className="btn btn-success"
+                    className="btn btn-success inventory-btn increase"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleInventoryChange(product._id, "increase");
@@ -793,18 +856,19 @@ function VendorDashboard() {
                     Increase Inventory
                   </button>
                   <button
-                    className="btn btn-warning"
+                    className="btn btn-warning inventory-btn decrease"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleInventoryChange(product._id, "decrease");
                     }}
+                    
                   >
                     Decrease Inventory
                   </button>
                 </div>
-              </div>
-              <button
-                className="btn btn-primary mt-2"
+                <div className="product-btn-wrapper">
+                <button
+                className="btn btn-primary mt-2 product-btn"
                 onClick={(e) => {
                   e.stopPropagation(); // Prevent navigation
                   handleEditProduct(product);
@@ -813,7 +877,7 @@ function VendorDashboard() {
                 Edit Product
               </button>
               <button
-                className="btn btn-danger mt-2"
+                className="btn btn-danger mt-2 product-btn delete-product"
                 onClick={(e) => {
                   e.stopPropagation(); // Prevent navigation
                   handleDeleteProduct(product._id);
@@ -821,11 +885,14 @@ function VendorDashboard() {
               >
                 Delete Product
               </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
     </div>
+    </>
+    
   );
 }
 
