@@ -251,3 +251,6 @@
   display: flex;
   justify-content: space-between;
 }
+.mb-3 p {
+  letter-spacing: 1px;
+}

@@ -41,53 +41,23 @@ function VenderProductDetails() {
 
   return (
     <div className="container my-5">
-      <div className="card shadow-lg">
         <div className="card-body">
-          <button onClick={() => navigate('/vendordashboard')} className="btn btn-outline-secondary mb-3">
+          <button onClick={() => navigate('/vendordashboard')} className="btn btn-outline-secondary mb-3 backserach-btn">
             ← Back to Search
           </button>
 
-          <h2 className="text-center mb-4">{product.name}</h2>
-
-          {product.image && (
-            <div className="text-center mb-4">
-              <img 
-                src={`http://localhost:8000/uploads/${product.image}`} 
-                className="img-fluid" 
-                alt={product.name} 
-                style={{ maxHeight: '300px', objectFit: 'contain' }}
+        <div className="row">
+          <div className="col-md-6">
+            {product.image && (
+              <img
+                src={`http://localhost:8000/uploads/${product.image}`}
+                className="img-fluid rounded"
+                alt={product.name}
+                style={{ maxHeight: "410px", objectFit: "contain" }}
               />
-            </div>
-          )}
-
-          <div className="row">
-            <div className="col-md-6">
-              <div className="mb-3">
-                <h5 className="text-muted">Category:</h5>
-                <p>{product.category}</p>
-              </div>
-              <div className="mb-3">
-                <h5 className="text-muted">Brand:</h5>
-                <p>{product.brand}</p>
-              </div>
-              <div className="mb-3">
-                <h5 className="text-muted">Price:</h5>
-                <p className="text-success">Rs.{product.price}</p>
-              </div>
-              <div className="col-md-6">
-              </div>
-              <div className="mb-3">
-                <h5 className="text-muted">Rating:</h5>
-                <div>{renderRatingStars(product.rating)} <span>({product.rating})</span></div>
-              </div>
-            </div>
-            <div className="col-md-6">
-              <h5 className="text-muted">Description:</h5>
-              <p>{product.description}</p>
-            </div>
-          </div>
-
-          {product.reviews && product.reviews.length > 0 ? (
+            )}
+          <div className='product-info'>
+            {product.reviews && product.reviews.length > 0 ? (
             <div className="mt-4">
               <h5 className="text-muted">Reviews:</h5>
               <ul className="list-group">
@@ -105,8 +75,31 @@ function VenderProductDetails() {
             <strong>Inventory Left:</strong> {product.inventory_left}
           </p>
         </div>
+          </div>
+          <div className="col-md-6">
+              <div className="mb-3">
+                <h5 className="product-brand">Category:</h5>
+                <p>{product.category}</p>
+              </div>
+              <div className="mb-3">
+                <h5 className="product-brand">Brand:</h5>
+                <p>{product.brand}</p>
+              </div>
+              <div className="mb-3">
+                <h5 className="text-muted">Price:</h5>
+                <p className="text-success product-price">Rs.{product.price}</p>
+              </div>
+              <h5 className="text-muted">Description:</h5>
+              <p>{product.description}</p>
+              <div className="mb-3">
+                <h5 className="text-muted">Rating:</h5>
+                <div>{renderRatingStars(product.rating)} <span>({product.rating})</span></div>
+              </div>
+        
+         </div>
+        </div>
       </div>
-    </div>
+  </div>
   );
 }
 

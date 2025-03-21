@@ -302,3 +302,66 @@
 .sort-price {
     width: 135px !important;
 }
+
+.vender-buttons{
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.vendor-btn{
+    width: 85px !important;
+    font-size: 12px !important;
+    padding: 10px 2px !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}
+
+.search-bar{
+    width: 60% !important;
+}
+.search-btn{
+    left: 75% !important;
+}
+
+.inventory-btn{
+    width: 110px !important;
+    font-size: 10px !important;
+    padding: 9px 5px !important;
+}
+
+.inventorybtn-wrapper{
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.decrease{
+    font-size: 9px !important;
+    font-weight: 800;
+    color: #fff !important;
+}
+
+.card-body{
+    padding: 15px ;
+}
+
+.product-btn{
+    width: 345px  !important;
+    padding: 8px 20px !important;
+}
+
+.product-btn-wrapper{
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.alert-warning{
+    margin-bottom: 10px !important;
+}
+
+.increase{
+    background-color: #0056b3;
+    color: #fff;
+    font-weight: 800;
+}
