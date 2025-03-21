@@ -204,6 +204,70 @@ class HybridRecommender:
         except Exception as e:
             return False
     
+    def get_popular_products(self, top_n=20):
+        """
+        Get the top N most popular products based on order history.
+        
+        Args:
+            top_n (int): Number of products to return (default: 20)
+        
+        Returns:
+            list: List of dictionaries containing product details for the top N popular products
+        """
+        try:
+            if self.products is None or self.orders.empty:
+                return []  # Return empty list if no data is available
+            
+            # Aggregate product popularity based on order history
+            product_counts = {}
+            for order in self.orders.itertuples():
+                if hasattr(order, 'items') and order.items:
+                    for item in order.items:
+                        if isinstance(item, dict) and 'productID' in item:
+                            product_id = item['productID']
+                            quantity = item.get('quantity', 1)  # Default to 1 if quantity is missing
+                            product_counts[product_id] = product_counts.get(product_id, 0) + quantity
+            
+            # If no order data, return random products as a fallback
+            if not product_counts:
+                popular_products = self.products.sample(n=min(top_n, len(self.products)))
+            else:
+                # Sort products by purchase frequency/quantity
+                popular_product_ids = sorted(product_counts.items(), key=lambda x: x[1], reverse=True)[:top_n]
+                popular_product_ids = [pid for pid, _ in popular_product_ids]
+                popular_products = self.products[self.products['_id'].isin(popular_product_ids)]
+                
+                # If fewer than top_n products are found, supplement with random ones
+                if len(popular_products) < top_n:
+                    remaining = top_n - len(popular_products)
+                    additional_products = self.products[~self.products['_id'].isin(popular_product_ids)].sample(n=min(remaining, len(self.products)))
+                    popular_products = pd.concat([popular_products, additional_products])
+            
+            # Convert to list of dictionaries for JSON serialization
+            recommendations = []
+            for _, product in popular_products.head(top_n).iterrows():
+                product_dict = {}
+                for key in ['_id', 'name', 'category', 'brand', 'price', 'description', 'image']:
+                    if key in product:
+                        value = product[key]
+                        if isinstance(value, ObjectId):
+                            product_dict[key] = str(value)
+                        elif isinstance(value, (datetime, pd.Timestamp)):
+                            product_dict[key] = value.isoformat()
+                        elif isinstance(value, (np.integer, np.floating)):
+                            product_dict[key] = float(value)
+                        elif isinstance(value, (list, dict)):
+                            continue  # Skip complex objects
+                        else:
+                            product_dict[key] = value
+                recommendations.append(product_dict)
+            
+            return recommendations
+        
+        except Exception as e:
+            print(f"Error in get_popular_products: {str(e)}")
+            return []
+
     def get_recommendations(self, user_id, top_n=20):
         """
         Get recommendations for a user
@@ -216,10 +280,12 @@ class HybridRecommender:
             # Build user profile
             user_profile = self.user_profile_builder.build_user_profile(user_id)
             
-            if user_profile is None or len(user_profile) == 0:
+            if user_profile is None or len(user_profile) == 0 or user_profile == 'new user':
                 # If no user profile, return popular products
-                return self.get_popular_products(top_n)
-                
+                print ('i am here')
+                a =  self.get_popular_products(top_n)
+                print('I got ',a)
+                return a
             # Calculate similarity scores
             user_profile_vector = self.vectorizer.transform([' '.join(user_profile)])
             similarity_scores = cosine_similarity(user_profile_vector, self.product_vectors)
