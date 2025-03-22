@@ -125,6 +125,13 @@ class UserProfileBuilder:
         search_profile = self.get_search_profile(user_id)
         order_profile = self.get_order_profile(user_id)
         
+        # Check if user has any history
+        has_search_history = search_profile and len(search_profile.get('keywords', [])) > 0
+        has_order_history = order_profile and len(order_profile) > 0
+        
+        if not has_search_history and not has_order_history:
+            return None  # Return None to indicate a new user
+        
         # Combine into feature vector
         profile_text = []
         
@@ -151,7 +158,7 @@ class UserProfileBuilder:
                     if product.get('brand'):
                         profile_text.extend([product['brand']] * int(weight * 10))
         
-        return ' '.join(profile_text) if profile_text else 'new user'
+        return ' '.join(profile_text) if profile_text else None
 
 
 class ProductProfileBuilder:
@@ -183,10 +190,14 @@ class HybridRecommender:
         self.products = None
         self.user_profile_builder = None
         self.product_profile_builder = None
+        self.orders = None
     
     def fit(self, products_df, search_history_df, orders_df):
         """Train the recommendation model"""
         try:
+            # Store orders for popularity calculation
+            self.orders = orders_df
+            
             # Initialize profile builders
             self.user_profile_builder = UserProfileBuilder(
                 search_history_df, orders_df, products_df
@@ -202,6 +213,7 @@ class HybridRecommender:
             
             return True
         except Exception as e:
+            print(f"Error in fit method: {str(e)}")
             return False
     
     def get_popular_products(self, top_n=20):
@@ -215,20 +227,23 @@ class HybridRecommender:
             list: List of dictionaries containing product details for the top N popular products
         """
         try:
-            if self.products is None or self.orders.empty:
-                return []  # Return empty list if no data is available
+            if self.products is None:
+                return []  # Return empty list if no product data is available
             
             # Aggregate product popularity based on order history
             product_counts = {}
-            for order in self.orders.itertuples():
-                if hasattr(order, 'items') and order.items:
-                    for item in order.items:
-                        if isinstance(item, dict) and 'productID' in item:
-                            product_id = item['productID']
-                            quantity = item.get('quantity', 1)  # Default to 1 if quantity is missing
-                            product_counts[product_id] = product_counts.get(product_id, 0) + quantity
             
-            # If no order data, return random products as a fallback
+            # Only process orders if we have order data
+            if self.orders is not None and not self.orders.empty:
+                for order in self.orders.itertuples():
+                    if hasattr(order, 'items') and order.items:
+                        for item in order.items:
+                            if isinstance(item, dict) and 'productID' in item:
+                                product_id = item['productID']
+                                quantity = item.get('quantity', 1)  # Default to 1 if quantity is missing
+                                product_counts[product_id] = product_counts.get(product_id, 0) + quantity
+            
+            # If no order data or no products found in orders, return random products as a fallback
             if not product_counts:
                 popular_products = self.products.sample(n=min(top_n, len(self.products)))
             else:
@@ -240,27 +255,18 @@ class HybridRecommender:
                 # If fewer than top_n products are found, supplement with random ones
                 if len(popular_products) < top_n:
                     remaining = top_n - len(popular_products)
-                    additional_products = self.products[~self.products['_id'].isin(popular_product_ids)].sample(n=min(remaining, len(self.products)))
+                    excluded_ids = set(popular_product_ids)
+                    additional_products = self.products[~self.products['_id'].isin(excluded_ids)].sample(
+                        n=min(remaining, len(self.products) - len(excluded_ids))
+                    )
                     popular_products = pd.concat([popular_products, additional_products])
             
             # Convert to list of dictionaries for JSON serialization
             recommendations = []
             for _, product in popular_products.head(top_n).iterrows():
-                product_dict = {}
-                for key in ['_id', 'name', 'category', 'brand', 'price', 'description', 'image']:
-                    if key in product:
-                        value = product[key]
-                        if isinstance(value, ObjectId):
-                            product_dict[key] = str(value)
-                        elif isinstance(value, (datetime, pd.Timestamp)):
-                            product_dict[key] = value.isoformat()
-                        elif isinstance(value, (np.integer, np.floating)):
-                            product_dict[key] = float(value)
-                        elif isinstance(value, (list, dict)):
-                            continue  # Skip complex objects
-                        else:
-                            product_dict[key] = value
-                recommendations.append(product_dict)
+                product_dict = self._format_product_for_output(product)
+                if product_dict:
+                    recommendations.append(product_dict)
             
             return recommendations
         
@@ -268,9 +274,40 @@ class HybridRecommender:
             print(f"Error in get_popular_products: {str(e)}")
             return []
 
+    def _format_product_for_output(self, product):
+        """Helper method to format product data for JSON output"""
+        try:
+            product_dict = {}
+            for key in ['_id', 'name', 'category', 'brand', 'price', 'description', 'image']:
+                if key in product:
+                    value = product[key]
+                    if isinstance(value, ObjectId):
+                        product_dict[key] = str(value)
+                    elif isinstance(value, (datetime, pd.Timestamp)):
+                        product_dict[key] = value.isoformat()
+                    elif isinstance(value, (np.integer, np.floating)):
+                        product_dict[key] = float(value)
+                    elif isinstance(value, (list, dict)):
+                        continue  # Skip complex objects
+                    else:
+                        product_dict[key] = value
+            return product_dict
+        except Exception as e:
+            print(f"Error formatting product: {str(e)}")
+            return None
+
     def get_recommendations(self, user_id, top_n=20):
         """
-        Get recommendations for a user
+        Get recommendations for a user.
+        For new users with no history, returns popular products.
+        For existing users, returns personalized recommendations.
+        
+        Args:
+            user_id: User ID to get recommendations for
+            top_n: Number of recommendations to return
+            
+        Returns:
+            list: List of recommended product dictionaries
         """
         try:
             # Convert user_id to string if it's an ObjectId
@@ -280,14 +317,12 @@ class HybridRecommender:
             # Build user profile
             user_profile = self.user_profile_builder.build_user_profile(user_id)
             
-            if user_profile is None or len(user_profile) == 0 or user_profile == 'new user':
-                # If no user profile, return popular products
-                print ('i am here')
-                a =  self.get_popular_products(top_n)
-                print('I got ',a)
-                return a
+            # If no user profile (new user), return popular products
+            if user_profile is None:
+                return self.get_popular_products(top_n)
+                
             # Calculate similarity scores
-            user_profile_vector = self.vectorizer.transform([' '.join(user_profile)])
+            user_profile_vector = self.vectorizer.transform([user_profile])
             similarity_scores = cosine_similarity(user_profile_vector, self.product_vectors)
             
             # Get top N product indices
@@ -296,39 +331,20 @@ class HybridRecommender:
             # Get corresponding products
             recommended_products = self.products.iloc[top_indices].copy()
             
-            # Apply price sensitivity if available
-            if 'price_sensitivity' in user_profile:
-                price_sensitivity = user_profile['price_sensitivity']
-                recommended_products = self.filter_by_price_sensitivity(recommended_products, price_sensitivity)
-                
             # Return top N products
             result = recommended_products.head(top_n)
             
             # Convert to list of dictionaries for JSON serialization
             recommendations = []
             for _, product in result.iterrows():
-                product_dict = {}
-                # Only include essential fields and convert all values to JSON-serializable types
-                for key in ['_id', 'name', 'category', 'brand', 'price', 'description', 'image']:
-                    if key in product:
-                        value = product[key]
-                        if isinstance(value, ObjectId):
-                            product_dict[key] = str(value)
-                        elif isinstance(value, (datetime, pd.Timestamp)):
-                            product_dict[key] = value.isoformat()
-                        elif isinstance(value, (np.integer, np.floating)):
-                            product_dict[key] = float(value)
-                        elif isinstance(value, (list, dict)):
-                            # Skip complex objects that might cause serialization issues
-                            continue
-                        else:
-                            product_dict[key] = value
-                recommendations.append(product_dict)
+                product_dict = self._format_product_for_output(product)
+                if product_dict:
+                    recommendations.append(product_dict)
                 
             return recommendations
         except Exception as e:
             print(f"Error in get_recommendations: {str(e)}")
-            return []
+            return self.get_popular_products(top_n)  # Fallback to popular products on error
     
     def save_model(self, filepath='product_recommender.pkl'):
         """Save the trained model"""
@@ -338,12 +354,14 @@ class HybridRecommender:
                 'product_vectors': self.product_vectors,
                 'products': self.products,
                 'user_profile_builder': self.user_profile_builder,
-                'product_profile_builder': self.product_profile_builder
+                'product_profile_builder': self.product_profile_builder,
+                'orders': self.orders
             }
             with open(filepath, 'wb') as f:
                 pickle.dump(model_data, f)
             return True
         except Exception as e:
+            print(f"Error saving model: {str(e)}")
             return False
 
     def load_model(self, filepath='product_recommender.pkl'):
@@ -357,9 +375,11 @@ class HybridRecommender:
             self.products = model_data['products']
             self.user_profile_builder = model_data['user_profile_builder']
             self.product_profile_builder = model_data['product_profile_builder']
+            self.orders = model_data.get('orders')  # Handle older models that might not have this
             
             return True
         except Exception as e:
+            print(f"Error loading model: {str(e)}")
             return False
 
 
@@ -375,9 +395,9 @@ def load_data():
         search_history_df = pd.DataFrame(list(db.searchhistories.find()))
         orders_df = pd.DataFrame(list(db.custorders.find()))
         
-        
         return products_df, search_history_df, orders_df
     except Exception as e:
+        print(f"Error loading data: {str(e)}")
         return None, None, None
 
 
@@ -418,7 +438,16 @@ def train_and_save_model(output_path='./product_recommender.pkl'):
 
 def get_recommendations_for_user(user_id, model_path='./product_recommender.pkl', top_n=10):
     """
-    Get recommendations for a specific user
+    Get recommendations for a specific user.
+    For new users with no history, returns popular products.
+    
+    Args:
+        user_id: User ID to get recommendations for
+        model_path: Path to the saved model file
+        top_n: Number of recommendations to return
+        
+    Returns:
+        dict: Status and recommendations
     """
     try:
         # Convert string user_id to ObjectId if needed
@@ -433,6 +462,17 @@ def get_recommendations_for_user(user_id, model_path='./product_recommender.pkl'
         # Create a new recommender instance
         recommender = HybridRecommender()
         
+        # Try to load the model first
+        if os.path.exists(model_path):
+            if recommender.load_model(model_path):
+                # Get recommendations from the loaded model
+                recommendations = recommender.get_recommendations(user_id_obj, top_n)
+                return {
+                    'status': 'success',
+                    'recommendations': recommendations
+                }
+        
+        # If model loading fails or model doesn't exist, train on the fly
         # Connect to MongoDB
         client = MongoClient(MONGODB_URI)
         db = client[DB_NAME]
@@ -445,11 +485,15 @@ def get_recommendations_for_user(user_id, model_path='./product_recommender.pkl'
         user_search_history = list(db.searchhistories.find({'user': user_id_obj}))
         user_orders = list(db.custorders.find({'buyerID': user_id_obj}))
         
+        # Get all orders for popularity calculation
+        all_orders = list(db.custorders.find({}))
+        
         # Convert to DataFrames
         search_history_df = pd.DataFrame(user_search_history) if user_search_history else pd.DataFrame()
         orders_df = pd.DataFrame(user_orders) if user_orders else pd.DataFrame()
+        all_orders_df = pd.DataFrame(all_orders) if all_orders else pd.DataFrame()
         
-        # Check if we have enough data
+        # Check if we have product data
         if products_df.empty:
             return {
                 'status': 'error',
@@ -457,7 +501,7 @@ def get_recommendations_for_user(user_id, model_path='./product_recommender.pkl'
             }
         
         # Train the recommender with the data
-        recommender.fit(products_df, search_history_df, orders_df)
+        recommender.fit(products_df, search_history_df, all_orders_df)
         
         # Get recommendations
         recommendations = recommender.get_recommendations(user_id_obj, top_n)
@@ -470,6 +514,7 @@ def get_recommendations_for_user(user_id, model_path='./product_recommender.pkl'
             'recommendations': recommendations
         }
     except Exception as e:
+        print(f"Error in get_recommendations_for_user: {str(e)}")
         return {
             'status': 'error',
             'message': str(e)

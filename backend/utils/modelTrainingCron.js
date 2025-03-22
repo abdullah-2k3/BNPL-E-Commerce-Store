@@ -48,7 +48,7 @@ export const trainModel = () => {
         }
 
         const result = results[0];
-        console.log("Model training completed, result:", result);
+        console.log("Model training completed, result:");
 
         if (result && result.status === "success") {
           resolve(result);

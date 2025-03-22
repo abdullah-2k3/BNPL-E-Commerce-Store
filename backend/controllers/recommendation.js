@@ -15,17 +15,6 @@ export const getRecommendations = async (req, res) => {
   try {
     const userId = req.params.userId;
 
-    // Check if user has order or search history
-    const hasSearchHistory = await SearchHistory.exists({ user: userId });
-    const hasOrders = await Custorder.exists({ buyerID: userId });
-
-    if (!hasSearchHistory && !hasOrders) {
-      console.log(
-        `User ${userId} has no order or search history. Skipping recommendations.`
-      );
-      return res.status(200).json([]);
-    }
-
     // Check cache first
     const cachedRecommendations = recommendationCache.get(userId);
     if (
