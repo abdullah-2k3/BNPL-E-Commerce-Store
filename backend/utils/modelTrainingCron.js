@@ -108,7 +108,7 @@ export const getRecommendationsForUser = (userId, topN = 5) => {
         }
 
         const result = results[0];
-        console.log("Recommendations result:", result);
+        // console.log("Recommendations result:", result);
 
         if (result && result.status === "success" && result.recommendations) {
           resolve(result.recommendations);
