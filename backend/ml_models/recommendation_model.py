@@ -226,6 +226,7 @@ class HybridRecommender:
         Returns:
             list: List of dictionaries containing product details for the top N popular products
         """
+        return []
         try:
             if self.products is None:
                 return []  # Return empty list if no product data is available

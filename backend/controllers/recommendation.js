@@ -9,20 +9,20 @@ const __dirname = path.dirname(__filename);
 
 // Cache recommendations for 1 hour
 const recommendationCache = new Map();
-const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
+// const CACHE_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
 
 export const getRecommendations = async (req, res) => {
   try {
     const userId = req.params.userId;
 
     // Check cache first
-    const cachedRecommendations = recommendationCache.get(userId);
-    if (
-      cachedRecommendations &&
-      Date.now() - cachedRecommendations.timestamp < CACHE_DURATION
-    ) {
-      return res.status(200).json(cachedRecommendations.data);
-    }
+    // const cachedRecommendations = recommendationCache.get(userId);
+    // if (
+    //   cachedRecommendations &&
+    //   Date.now() - cachedRecommendations.timestamp < CACHE_DURATION
+    // ) {
+    //   return res.status(200).json(cachedRecommendations.data);
+    // }
 
     // Get recommendations using the ML model
     try {
