@@ -52,7 +52,7 @@ function VendorDashboard() {
     inventory_left: "",
     rating: 5,
   });
-  
+
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const fetchVendorProducts = async () => {
@@ -332,146 +332,146 @@ function VendorDashboard() {
 
   return (
     <>
-    <nav className="navbar">
-            {/* Mobile Navbar */}
-            <div className="mobile-nav">
-              <div className="mobile-header">
-                <button
-                  className="navbar-toggler"
-                  type="button"
-                  onClick={() => setMenuOpen(!menuOpen)}
-                >
-                  <FiMenu className="text-white" size={25} />
-                </button>
-                <div>
-                <div>
-          {/* Button to navigate to Vender Orders */}
-          <button
-            onClick={() => navigate("/venderorders")}
-            className="btn btn-primary me-2"
-          >
-            My Orders
-          </button>
-          <button
-            onClick={() => navigate("/venderanalytics")}
-            className="btn btn-primary me-2"
-          >
-            Analytics
-          </button>
-          <button
-            onClick={() => setShowAddProductModal(true)}
-            className="btn btn-primary me-2"
-          >
-            Add Product
-          </button>
-          <button onClick={handleLogout} className="btn btn-secondary">
-            Logout
-          </button>
-        </div>
-                </div>
-                <div className="mobile-search">
-                  <input
-                    type="text"
-                    placeholder="Search..."
-                    className="search-bar"
-                    value={keyword}
-                    onChange={(e) => setKeyword(e.target.value)}
-                  />
-                  {/* <button className="search-btn" onClick={handleSearch}>
-                    <FiSearch size={20} />
-                  </button> */}
-                </div>
-              </div>
-    
-              {/* Mobile Menu */}
-              <div className={`mobile-menu ${menuOpen ? "show" : ""}`}>
-                <ul>
-                  <li>
-                    <button onClick={handleLogout} className="logout-icon">
-                      <FiLogOut size={20} />
-                      Logout
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            </div>
-    
-            {/* Desktop Navbar */}
-            <div className="desktop-nav">
-              <div className="vender-buttons">  
+      <nav className="navbar">
+        {/* Mobile Navbar */}
+        <div className="mobile-nav">
+          <div className="mobile-header">
+            <button
+              className="navbar-toggler"
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <FiMenu className="text-white" size={25} />
+            </button>
+            <div>
+              <div>
                 {/* Button to navigate to Vender Orders */}
                 <button
                   onClick={() => navigate("/venderorders")}
-                  className="btn btn-primary me-2 vendor-btn"
+                  className="btn btn-primary me-2"
                 >
                   My Orders
                 </button>
                 <button
                   onClick={() => navigate("/venderanalytics")}
-                  className="btn btn-primary me-2 vendor-btn"
+                  className="btn btn-primary me-2"
                 >
                   Analytics
                 </button>
                 <button
                   onClick={() => setShowAddProductModal(true)}
-                  className="btn btn-primary me-2 vendor-btn"
+                  className="btn btn-primary me-2"
                 >
                   Add Product
                 </button>
-              </div>
-              <div className="center-section">
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="search-bar"
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                />
-                <button className="search-btn" onClick={applyFilters}>
-                  <FiSearch size={20} />
-                </button>
-              </div>
-              <div className="right-section">
-                <span className="welcome-text">
-                  {firstName} {surname}
-                </span>
-                <button onClick={handleLogout} className="logout-icon">
-                  <FiLogOut size={20} />
+                <button onClick={handleLogout} className="btn btn-secondary">
+                  Logout
                 </button>
               </div>
             </div>
-    </nav>
-    <div className="container my-4">
-      <div className="search-filter-container">
-        <div className="dropdown-container">
-        <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="dropdown"
-          >
-            <option value="">Select Category</option>
-            {electronicCategories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+            <div className="mobile-search">
+              <input
+                type="text"
+                placeholder="Search..."
+                className="search-bar"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+              {/* <button className="search-btn" onClick={handleSearch}>
+                    <FiSearch size={20} />
+                  </button> */}
+            </div>
+          </div>
 
-          <select
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
-            className="dropdown"
-          >
-            <option value="">Select Brand</option>
-            {electronicBrands.map((br) => (
-              <option key={br} value={br}>
-                {br}
-              </option>
-            ))}
-          </select>
+          {/* Mobile Menu */}
+          <div className={`mobile-menu ${menuOpen ? "show" : ""}`}>
+            <ul>
+              <li>
+                <button onClick={handleLogout} className="logout-icon">
+                  <FiLogOut size={20} />
+                  Logout
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
-          
-        <div className="pricefillter-wrapper">
+
+        {/* Desktop Navbar */}
+        <div className="desktop-nav">
+          <div className="vender-buttons">
+            {/* Button to navigate to Vender Orders */}
+            <button
+              onClick={() => navigate("/venderorders")}
+              className="btn btn-primary me-2 vendor-btn"
+            >
+              My Orders
+            </button>
+            <button
+              onClick={() => navigate("/venderanalytics")}
+              className="btn btn-primary me-2 vendor-btn"
+            >
+              Analytics
+            </button>
+            <button
+              onClick={() => setShowAddProductModal(true)}
+              className="btn btn-primary me-2 vendor-btn"
+            >
+              Add Product
+            </button>
+          </div>
+          <div className="center-section">
+            <input
+              type="text"
+              placeholder="Search..."
+              className="search-bar"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+            <button className="search-btn" onClick={applyFilters}>
+              <FiSearch size={20} />
+            </button>
+          </div>
+          <div className="right-section">
+            <span className="welcome-text">
+              {firstName} {surname}
+            </span>
+            <button onClick={handleLogout} className="logout-icon">
+              <FiLogOut size={20} />
+            </button>
+          </div>
+        </div>
+      </nav>
+      <div className="container my-4">
+        <div className="search-filter-container">
+          <div className="dropdown-container">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="dropdown"
+            >
+              <option value="">Select Category</option>
+              {electronicCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+              className="dropdown"
+            >
+              <option value="">Select Brand</option>
+              {electronicBrands.map((br) => (
+                <option key={br} value={br}>
+                  {br}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="pricefillter-wrapper">
             <input
               type="number"
               placeholder="Min Price"
@@ -487,354 +487,358 @@ function VendorDashboard() {
               onChange={(e) => setMaxPrice(e.target.value)}
               className="price-fillter"
             />
-        </div>
-        <div className="d-flex justify-content-between my-2 fillter-warpper">
-              <div className="fillters">
-                <button
-                  onClick={clearFilters}
-                  className="btn btn-outline-secondary me-2 clear-fillter"
-                >
-                  Clear Filters
-                </button>
+          </div>
+          <div className="d-flex justify-content-between my-2 fillter-warpper">
+            <div className="fillters">
+              <button
+                onClick={clearFilters}
+                className="btn btn-outline-secondary me-2 clear-fillter"
+              >
+                Clear Filters
+              </button>
+              <button
+                onClick={() =>
+                  setSortBy(sortBy === "price" ? "rating" : "price")
+                }
+                className="btn btn-outline-primary sort-rating"
+              >
+                Sort by {sortBy === "price" ? "Rating" : "Price"}
+              </button>
+              {sortBy === "price" && (
                 <button
                   onClick={() =>
-                    setSortBy(sortBy === "price" ? "rating" : "price")
+                    setPriceSortOrder(priceSortOrder === "asc" ? "desc" : "asc")
                   }
-                  className="btn btn-outline-primary sort-rating"
+                  className="btn btn-outline-primary ms-2 sort-price"
                 >
-                  Sort by {sortBy === "price" ? "Rating" : "Price"}
+                  Price:{" "}
+                  {priceSortOrder === "asc" ? "Low to High" : "High to Low"}
                 </button>
-                {sortBy === "price" && (
+              )}
+            </div>
+          </div>
+        </div>
+        {/* Add Product Modal */}
+        {showAddProductModal && (
+          <div className="modal d-block" tabIndex="-1">
+            <div className="modal-dialog">
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">Add Product</h5>
                   <button
-                    onClick={() =>
-                      setPriceSortOrder(
-                        priceSortOrder === "asc" ? "desc" : "asc"
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowAddProductModal(false)}
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  <form>
+                    {["name", "price", "description", "inventory_left"].map(
+                      (field) => (
+                        <div className="mb-3" key={field}>
+                          <label className="form-label" htmlFor={field}>
+                            {field.charAt(0).toUpperCase() + field.slice(1)}
+                          </label>
+                          <input
+                            type={
+                              field === "price" || field === "inventory_left"
+                                ? "number"
+                                : "text"
+                            }
+                            className="form-control"
+                            id={field}
+                            name={field}
+                            value={newProduct[field]}
+                            onChange={handleAddProductChange}
+                            required
+                          />
+                        </div>
                       )
-                    }
-                    className="btn btn-outline-primary ms-2 sort-price"
-                  >
-                    Price:{" "}
-                    {priceSortOrder === "asc" ? "Low to High" : "High to Low"}
-                  </button>
-                )}
-              </div>
-            </div>
+                    )}
 
-      </div>
-      {/* Add Product Modal */}
-      {showAddProductModal && (
-        <div className="modal d-block" tabIndex="-1">
-          <div className="modal-dialog">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Add Product</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setShowAddProductModal(false)}
-                ></button>
-              </div>
-              <div className="modal-body">
-                <form>
-                  {["name", "price", "description", "inventory_left"].map(
-                    (field) => (
-                      <div className="mb-3" key={field}>
-                        <label className="form-label" htmlFor={field}>
-                          {field.charAt(0).toUpperCase() + field.slice(1)}
-                        </label>
-                        <input
-                          type={
-                            field === "price" || field === "inventory_left"
-                              ? "number"
-                              : "text"
-                          }
-                          className="form-control"
-                          id={field}
-                          name={field}
-                          value={newProduct[field]}
-                          onChange={handleAddProductChange}
-                          required
-                        />
-                      </div>
-                    )
-                  )}
-
-                  {/* Category Dropdown */}
-                  <div className="mb-3">
-                    <label className="form-label" htmlFor="category">
-                      Category
-                    </label>
-                    <select
-                      className="form-control"
-                      id="category"
-                      name="category"
-                      value={newProduct.category}
-                      onChange={handleAddProductChange}
-                      required
-                    >
-                      <option value="">Select Category</option>
-                      {electronicCategories.map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Brand Dropdown */}
-                  <div className="mb-3">
-                    <label className="form-label" htmlFor="brand">
-                      Brand
-                    </label>
-                    <select
-                      className="form-control"
-                      id="brand"
-                      name="brand"
-                      value={newProduct.brand}
-                      onChange={handleAddProductChange}
-                      required
-                    >
-                      <option value="">Select Brand</option>
-                      {electronicBrands.map((brand) => (
-                        <option key={brand} value={brand}>
-                          {brand}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* File input for image */}
-                  <div className="mb-3">
-                    <label className="form-label" htmlFor="image">
-                      Product Image
-                    </label>
-                    <input
-                      type="file"
-                      className="form-control"
-                      id="image"
-                      name="image"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      required
-                    />
-                  </div>
-                </form>
-              </div>
-              <div className="modal-footer">
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => setShowAddProductModal(false)}
-                >
-                  Cancel
-                </button>
-                <button className="btn btn-primary" onClick={handleAddProduct}>
-                  Add Product
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Edit Product Modal */}
-      {showEditProductModal && (
-        <div className="modal d-block" tabIndex="-1">
-          <div className="modal-dialog">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Edit Product</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setShowEditProductModal(false)}
-                ></button>
-              </div>
-              <div className="modal-body">
-                <form>
-                  {["name", "price", "description", "inventory_left"].map(
-                    (field) => (
-                      <div className="mb-3" key={field}>
-                        <label className="form-label" htmlFor={field}>
-                          {field.charAt(0).toUpperCase() + field.slice(1)}
-                        </label>
-                        <input
-                          type={
-                            field === "price" || field === "inventory_left"
-                              ? "number"
-                              : "text"
-                          }
-                          className="form-control"
-                          id={field}
-                          name={field}
-                          value={editedProduct[field]}
-                          onChange={handleEditInputChange}
-                          required
-                        />
-                      </div>
-                    )
-                  )}
-
-                  {/* Category Dropdown */}
-                  <div className="mb-3">
-                    <label className="form-label" htmlFor="category">
-                      Category
-                    </label>
-                    <select
-                      className="form-control"
-                      id="category"
-                      name="category"
-                      value={editedProduct.category}
-                      onChange={handleEditInputChange}
-                      required
-                    >
-                      <option value="">Select Category</option>
-                      {electronicCategories.map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Brand Dropdown */}
-                  <div className="mb-3">
-                    <label className="form-label" htmlFor="brand">
-                      Brand
-                    </label>
-                    <select
-                      className="form-control"
-                      id="brand"
-                      name="brand"
-                      value={editedProduct.brand}
-                      onChange={handleEditInputChange}
-                      required
-                    >
-                      <option value="">Select Brand</option>
-                      {electronicBrands.map((brand) => (
-                        <option key={brand} value={brand}>
-                          {brand}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Display Current Image with Remove Option */}
-                  {editedProduct.image && (
+                    {/* Category Dropdown */}
                     <div className="mb-3">
-                      <label className="form-label">Current Image:</label>
-                      <div>
-                        <img
-                          src={`http://localhost:8000/uploads/${editedProduct.image}`}
-                          alt="Current Product"
-                          style={{
-                            height: "150px",
-                            objectFit: "cover",
-                            display: "block",
-                            marginBottom: "10px",
-                          }}
-                        />
-                        <button
-                          className="btn btn-danger"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setEditedProduct((prev) => ({
-                              ...prev,
-                              image: null,
-                            }));
-                          }}
-                        >
-                          Remove Image
-                        </button>
-                      </div>
+                      <label className="form-label" htmlFor="category">
+                        Category
+                      </label>
+                      <select
+                        className="form-control"
+                        id="category"
+                        name="category"
+                        value={newProduct.category}
+                        onChange={handleAddProductChange}
+                        required
+                      >
+                        <option value="">Select Category</option>
+                        {electronicCategories.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                  )}
 
-                  {/* Option to Upload a New Image */}
-                  <div className="mb-3">
-                    <label className="form-label" htmlFor="newImage">
-                      Upload New Image
-                    </label>
-                    <input
-                      type="file"
-                      className="form-control"
-                      id="newImage"
-                      name="newImage"
-                      accept="image/*"
-                      onChange={(e) =>
-                        setEditedProduct((prev) => ({
-                          ...prev,
-                          newImage: e.target.files[0],
-                        }))
-                      }
-                    />
-                  </div>
-                </form>
-              </div>
-              <div className="modal-footer">
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => setShowEditProductModal(false)}
-                >
-                  Cancel
-                </button>
-                <button className="btn btn-primary" onClick={handleSaveEdit}>
-                  Save Changes
-                </button>
+                    {/* Brand Dropdown */}
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="brand">
+                        Brand
+                      </label>
+                      <select
+                        className="form-control"
+                        id="brand"
+                        name="brand"
+                        value={newProduct.brand}
+                        onChange={handleAddProductChange}
+                        required
+                      >
+                        <option value="">Select Brand</option>
+                        {electronicBrands.map((brand) => (
+                          <option key={brand} value={brand}>
+                            {brand}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* File input for image */}
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="image">
+                        Product Image
+                      </label>
+                      <input
+                        type="file"
+                        className="form-control"
+                        id="image"
+                        name="image"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        required
+                      />
+                    </div>
+                  </form>
+                </div>
+                <div className="modal-footer">
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => setShowAddProductModal(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={handleAddProduct}
+                  >
+                    Add Product
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Product Listing */}
-      {error && <p className="text-danger">{error}</p>}
+        {/* Edit Product Modal */}
+        {showEditProductModal && (
+          <div className="modal d-block" tabIndex="-1">
+            <div className="modal-dialog">
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">Edit Product</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowEditProductModal(false)}
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  <form>
+                    {["name", "price", "description", "inventory_left"].map(
+                      (field) => (
+                        <div className="mb-3" key={field}>
+                          <label className="form-label" htmlFor={field}>
+                            {field.charAt(0).toUpperCase() + field.slice(1)}
+                          </label>
+                          <input
+                            type={
+                              field === "price" || field === "inventory_left"
+                                ? "number"
+                                : "text"
+                            }
+                            className="form-control"
+                            id={field}
+                            name={field}
+                            value={editedProduct[field]}
+                            onChange={handleEditInputChange}
+                            required
+                          />
+                        </div>
+                      )
+                    )}
 
-      <div className="row">
-        {filteredProducts.map((product) => (
-          <div className="col-md-4 mb-4" key={product._id}>
-            {/* Display alert if inventory is less than 10 */}
-            {product.inventory_left <= 10 && (
-              <div className="alert alert-warning mb-0 " role="alert">
-                Inventory is low! Only {product.inventory_left} items left.
+                    {/* Category Dropdown */}
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="category">
+                        Category
+                      </label>
+                      <select
+                        className="form-control"
+                        id="category"
+                        name="category"
+                        value={editedProduct.category}
+                        onChange={handleEditInputChange}
+                        required
+                      >
+                        <option value="">Select Category</option>
+                        {electronicCategories.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Brand Dropdown */}
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="brand">
+                        Brand
+                      </label>
+                      <select
+                        className="form-control"
+                        id="brand"
+                        name="brand"
+                        value={editedProduct.brand}
+                        onChange={handleEditInputChange}
+                        required
+                      >
+                        <option value="">Select Brand</option>
+                        {electronicBrands.map((brand) => (
+                          <option key={brand} value={brand}>
+                            {brand}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Display Current Image with Remove Option */}
+                    {editedProduct.image && (
+                      <div className="mb-3">
+                        <label className="form-label">Current Image:</label>
+                        <div>
+                          <img
+                            src={`http://localhost:8000/uploads/${editedProduct.image}`}
+                            alt="Current Product"
+                            style={{
+                              height: "150px",
+                              objectFit: "cover",
+                              display: "block",
+                              marginBottom: "10px",
+                            }}
+                          />
+                          <button
+                            className="btn btn-danger"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setEditedProduct((prev) => ({
+                                ...prev,
+                                image: null,
+                              }));
+                            }}
+                          >
+                            Remove Image
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Option to Upload a New Image */}
+                    <div className="mb-3">
+                      <label className="form-label" htmlFor="newImage">
+                        Upload New Image
+                      </label>
+                      <input
+                        type="file"
+                        className="form-control"
+                        id="newImage"
+                        name="newImage"
+                        accept="image/*"
+                        onChange={(e) =>
+                          setEditedProduct((prev) => ({
+                            ...prev,
+                            newImage: e.target.files[0],
+                          }))
+                        }
+                      />
+                    </div>
+                  </form>
+                </div>
+                <div className="modal-footer">
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => setShowEditProductModal(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button className="btn btn-primary" onClick={handleSaveEdit}>
+                    Save Changes
+                  </button>
+                </div>
               </div>
-            )}
-            <div className="card h-100">
-              <div
-                className="card-body"
-                style={{ cursor: "pointer" }}
-                onClick={() => navigate(`/venderproduct/${product._id}`)}
-              >
-                {/* Display the product image */}
-                {product.image && (
-                  <img
-                    src={`http://localhost:8000/uploads/${product.image}`} // URL to access the uploaded image
-                    className="card-img-top"
-                    alt={product.name}
-                    style={{ height: "200px", objectFit: "cover", marginBottom: "25px" }}
-                  />
-                )}
+            </div>
+          </div>
+        )}
 
-                <h5 className="card-title">{product.name}</h5>
-                <p className="card-text">
-                  <strong>Category:</strong> {product.category}
-                </p>
-                <p className="card-text">
-                  <strong>Brand:</strong> {product.brand}
-                </p>
-                <p className="card-text">
-                  <strong>Price:</strong> Rs.{product.price}
-                </p>
-                <p className="card-text">
-                  <strong>Rating:</strong> {renderRatingStars(product.rating)} (
-                  {product.rating})
-                </p>
-                <p className="card-text">
-                  <strong>Inventory Left:</strong> {product.inventory_left}
-                </p>
-              </div>
+        {/* Product Listing */}
+        {error && <p className="text-danger">{error}</p>}
 
-                {/* Inventory adjustment */}
-                <div className="inventorybtn-wrapper">
+        <div className="row">
+          {filteredProducts.map((product) => (
+            <div className="col-md-4 mb-4" key={product._id}>
+              {/* Display alert if inventory is less than 10 */}
+              {product.inventory_left <= 10 && (
+                <div className="alert alert-warning mb-0 " role="alert">
+                  Inventory is low! Only {product.inventory_left} items left.
+                </div>
+              )}
+              <div className="card h-100">
+                <div
+                  className="card-body"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => navigate(`/venderproduct/${product._id}`)}
+                >
+                  {/* Display the product image */}
+                  {product.image && (
+                    <img
+                      src={`http://localhost:8000/uploads/${product.image}`}
+                      className="card-img-top"
+                      alt={product.name}
+                      style={{
+                        height: "200px",
+                        objectFit: "cover",
+                        marginBottom: "20px",
+                      }}
+                    />
+                  )}
+
+                  <h5 className="card-title">{product.name}</h5>
+                  <p className="card-text">
+                    <strong>Category:</strong> {product.category}
+                  </p>
+                  <p className="card-text">
+                    <strong>Brand:</strong> {product.brand}
+                  </p>
+                  <p className="card-text">
+                    <strong>Price:</strong> Rs.{product.price}
+                  </p>
+                  <p className="card-text">
+                    <strong>Rating:</strong> {renderRatingStars(product.rating)}{" "}
+                    ({product.rating})
+                  </p>
+                  <p className="card-text">
+                    <strong>Inventory Left:</strong> {product.inventory_left}
+                  </p>
+                </div>
+
+                {/* Inventory adjustment section */}
+                <div className="inventory-wrapper p-3">
                   <input
                     type="number"
                     value={inventoryChange[product._id] || ""}
@@ -842,57 +846,60 @@ function VendorDashboard() {
                       const value = Math.max(0, parseInt(e.target.value) || 0);
                       handleInventoryInputChange(product._id, value);
                     }}
-                    className="form-control inventory-btn"
+                    className="form-control mb-2"
                     min="1"
                     placeholder="Enter amount"
                   />
+
+                  <div className="d-flex gap-2">
+                    <button
+                      className="btn btn-success flex-fill"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleInventoryChange(product._id, "increase");
+                      }}
+                    >
+                      Increase
+                    </button>
+                    <button
+                      className="btn btn-warning flex-fill"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleInventoryChange(product._id, "decrease");
+                      }}
+                    >
+                      Decrease
+                    </button>
+                  </div>
+                </div>
+
+                {/* Product action buttons */}
+                <div className="product-btn-wrapper p-3 d-flex flex-column">
                   <button
-                    className="btn btn-success inventory-btn increase"
+                    className="btn btn-primary mb-2"
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleInventoryChange(product._id, "increase");
+                      handleEditProduct(product);
                     }}
                   >
-                    Increase Inventory
+                    Edit Product
                   </button>
                   <button
-                    className="btn btn-warning inventory-btn decrease"
+                    className="btn btn-danger"
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleInventoryChange(product._id, "decrease");
+                      handleDeleteProduct(product._id);
                     }}
-                    
                   >
-                    Decrease Inventory
+                    Delete Product
                   </button>
                 </div>
-                <div className="product-btn-wrapper">
-                <button
-                className="btn btn-primary mt-2 product-btn"
-                onClick={(e) => {
-                  e.stopPropagation(); // Prevent navigation
-                  handleEditProduct(product);
-                }}
-              >
-                Edit Product
-              </button>
-              <button
-                className="btn btn-danger mt-2 product-btn delete-product"
-                onClick={(e) => {
-                  e.stopPropagation(); // Prevent navigation
-                  handleDeleteProduct(product._id);
-                }}
-              >
-                Delete Product
-              </button>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
     </>
-    
   );
 }
 
