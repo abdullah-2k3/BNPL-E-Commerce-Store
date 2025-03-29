@@ -1,19 +1,23 @@
 // Import necessary modules and models
-import { Product } from '../models/product.js';
-import { unlink } from 'fs/promises';
+import { Product } from "../models/product.js";
+import { unlink } from "fs/promises";
 
 // Add a new product
 export const createProduct = async (req, res) => {
   try {
-    const { name, price, description, brand, category, inventory_left, owner } = req.body;
+    const { name, price, description, brand, category, inventory_left, owner } =
+      req.body;
     const image = req.file ? req.file.filename : null;
 
     if (!name || !price || !description || !owner || !image) {
-      return res.status(400).json({ error: 'Missing required fields: name, price, description, owner, or image.' });
+      return res.status(400).json({
+        error:
+          "Missing required fields: name, price, description, owner, or image.",
+      });
     }
 
-    const defaultBrand = brand || 'Unknown Brand';
-    const defaultCategory = category || 'Miscellaneous';
+    const defaultBrand = brand || "Unknown Brand";
+    const defaultCategory = category || "Miscellaneous";
     const defaultInventoryLeft = inventory_left || 0;
 
     const newProduct = await Product.create({
@@ -30,11 +34,14 @@ export const createProduct = async (req, res) => {
     res.status(201).json({
       success: true,
       product: newProduct,
-      message: 'Product created successfully. Missing fields were filled with default values.',
+      message:
+        "Product created successfully. Missing fields were filled with default values.",
     });
   } catch (error) {
-    console.error('Error creating product:', error.message);
-    res.status(500).json({ error: 'Failed to create product. Please try again.' });
+    console.error("Error creating product:", error.message);
+    res
+      .status(500)
+      .json({ error: "Failed to create product. Please try again." });
   }
 };
 
@@ -52,11 +59,13 @@ export const getAllProducts = async (req, res) => {
 export const getProductById = async (req, res) => {
   try {
     const { id } = req.params;
-    const product = await Product.findById(id)
-      .populate('owner', 'firstName surname username email contactNo');
+    const product = await Product.findById(id).populate(
+      "owner",
+      "firstName surname username email contactNo"
+    );
 
     if (!product) {
-      return res.status(404).json({ error: 'Product not found' });
+      return res.status(404).json({ error: "Product not found" });
     }
 
     return res.status(200).json({ product });
@@ -68,33 +77,39 @@ export const getProductById = async (req, res) => {
 export const giveReview = async (req, res) => {
   const { review, rating } = req.body;
   const product = await Product.findById(req.params.id);
-  
+
   if (!product) {
-    return res.status(404).json({ error: 'Product not found' });
+    return res.status(404).json({ error: "Product not found" });
   }
 
   product.reviews.push(review);
   if (product.rating === 0) {
     product.rating = rating;
-  }
-  else{
+  } else {
     product.rating = (product.rating + rating) / 2; // Update avg rating
   }
   await product.save();
 
-  res.json({ success: true, message: 'Review added' });
+  res.json({ success: true, message: "Review added" });
 };
-
 
 // Update a product by ID
 export const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, price, description, brand, category, inventory_left, removeImage } = req.body;
+    const {
+      name,
+      price,
+      description,
+      brand,
+      category,
+      inventory_left,
+      removeImage,
+    } = req.body;
     let product = await Product.findById(id);
 
     if (!product) {
-      return res.status(404).json({ error: 'Product not found' });
+      return res.status(404).json({ error: "Product not found" });
     }
 
     // Handle image removal or replacement
@@ -103,7 +118,7 @@ export const updateProduct = async (req, res) => {
         await unlink(`uploads/${product.image}`);
         product.image = null;
       } catch (error) {
-        console.error('Error deleting image file:', error);
+        console.error("Error deleting image file:", error);
       }
     }
 
@@ -112,7 +127,7 @@ export const updateProduct = async (req, res) => {
         try {
           await unlink(`uploads/${product.image}`);
         } catch (error) {
-          console.error('Error deleting old image file:', error);
+          console.error("Error deleting old image file:", error);
         }
       }
       product.image = req.file.filename;
@@ -131,11 +146,13 @@ export const updateProduct = async (req, res) => {
     return res.status(200).json({
       success: true,
       product: updatedProduct,
-      message: 'Product updated successfully.',
+      message: "Product updated successfully.",
     });
   } catch (error) {
-    console.error('Error updating product:', error.message);
-    res.status(500).json({ error: 'Failed to update product. Please try again.' });
+    console.error("Error updating product:", error.message);
+    res
+      .status(500)
+      .json({ error: "Failed to update product. Please try again." });
   }
 };
 
@@ -146,19 +163,46 @@ export const deleteProduct = async (req, res) => {
     const product = await Product.findById(id);
 
     if (!product) {
-      return res.status(404).json({ error: 'Product not found' });
+      return res.status(404).json({ error: "Product not found" });
     }
 
     if (product.image) {
       try {
         await unlink(`uploads/${product.image}`);
       } catch (error) {
-        console.error('Error deleting image file:', error);
+        console.error("Error deleting image file:", error);
       }
     }
 
     await Product.findByIdAndDelete(id);
-    return res.status(200).json({ message: 'Product deleted successfully' });
+    return res.status(200).json({ message: "Product deleted successfully" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+export const setInventory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { amount } = req.body;
+
+    if (amount === undefined || amount < 0) {
+      return res.status(400).json({ error: "Invalid inventory amount." });
+    }
+
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ error: "Product not found." });
+    }
+
+    product.inventory_left = amount; // Directly set the inventory amount
+    await product.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Inventory set successfully.",
+      product,
+    });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
@@ -171,18 +215,18 @@ export const decreaseInventory = async (req, res) => {
     const { amount } = req.body;
 
     if (!amount || amount <= 0) {
-      return res.status(400).json({ error: 'Invalid amount specified.' });
+      return res.status(400).json({ error: "Invalid amount specified." });
     }
 
     const product = await Product.findById(id);
     if (!product) {
-      return res.status(404).json({ error: 'Product not found.' });
+      return res.status(404).json({ error: "Product not found." });
     }
 
     if (product.inventory_left < amount) {
       return res
         .status(400)
-        .json({ error: 'Insufficient inventory. Cannot reduce below 0.' });
+        .json({ error: "Insufficient inventory. Cannot reduce below 0." });
     }
 
     product.inventory_left -= amount;
@@ -190,7 +234,7 @@ export const decreaseInventory = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: 'Inventory updated successfully.',
+      message: "Inventory updated successfully.",
       product,
     });
   } catch (error) {
@@ -205,12 +249,12 @@ export const increaseInventory = async (req, res) => {
     const { amount } = req.body;
 
     if (!amount || amount <= 0) {
-      return res.status(400).json({ error: 'Invalid amount specified.' });
+      return res.status(400).json({ error: "Invalid amount specified." });
     }
 
     const product = await Product.findById(id);
     if (!product) {
-      return res.status(404).json({ error: 'Product not found.' });
+      return res.status(404).json({ error: "Product not found." });
     }
 
     product.inventory_left += amount;
@@ -218,7 +262,7 @@ export const increaseInventory = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: 'Inventory updated successfully.',
+      message: "Inventory updated successfully.",
       product,
     });
   } catch (error) {
@@ -234,13 +278,17 @@ export const vendorproducts = async (req, res) => {
     const products = await Product.find({ owner: vendorId });
 
     if (products.length === 0) {
-      return res.status(404).json({ success: false, message: 'No products found for this vendor' });
+      return res
+        .status(404)
+        .json({ success: false, message: "No products found for this vendor" });
     }
 
     res.json({ success: true, products });
   } catch (error) {
-    console.error('Error fetching vendor products:', error);
-    res.status(500).json({ success: false, message: 'Error fetching vendor products' });
+    console.error("Error fetching vendor products:", error);
+    res
+      .status(500)
+      .json({ success: false, message: "Error fetching vendor products" });
   }
 };
 
@@ -249,16 +297,18 @@ export const getVendorIdByProductId = async (req, res) => {
   try {
     const { id } = req.params; // Product ID from request params
 
-    const product = await Product.findById(id).select('owner'); // Fetch only the owner field
+    const product = await Product.findById(id).select("owner"); // Fetch only the owner field
 
     if (!product) {
-      return res.status(404).json({ error: 'Product not found' });
+      return res.status(404).json({ error: "Product not found" });
     }
 
     return res.status(200).json({ success: true, vendorId: product.owner });
   } catch (error) {
-    console.error('Error fetching vendor ID:', error.message);
-    return res.status(500).json({ error: 'Failed to fetch vendor ID. Please try again.' });
+    console.error("Error fetching vendor ID:", error.message);
+    return res
+      .status(500)
+      .json({ error: "Failed to fetch vendor ID. Please try again." });
   }
 };
 
@@ -329,7 +379,6 @@ export const getVendorIdByProductId = async (req, res) => {
 //   }
 // };
 
-
 // // Delete a product by ID
 // export const deleteProduct = async (req, res) => {
 //   try {
@@ -361,7 +410,6 @@ export const getVendorIdByProductId = async (req, res) => {
 //     return res.status(500).json({ error: error.message });
 //   }
 // };
-
 
 // // Search Products
 // export const search = async (req, res) => {

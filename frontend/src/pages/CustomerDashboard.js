@@ -65,7 +65,6 @@ function CustomerDashboard() {
           `http://localhost:8000/api/v1/recommendations/${userId}`
         );
         setRecommendedProducts(response.data);
-
         allRecommendedProducts.current = response.data;
         setError("");
       } catch (err) {
@@ -96,6 +95,10 @@ function CustomerDashboard() {
   const scrollToProducts = () => {
     productGridRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  useEffect(() => {
+    applyFilters();
+  }, [keyword, category, brand, minPrice, maxPrice, priceSortOrder, sortBy]);
 
   // 🔹 Apply Filters
   const applyFilters = async () => {
@@ -296,38 +299,23 @@ function CustomerDashboard() {
                 ))}
               </select>
             </div>
+
             <div className="pricefillter-wrapper">
               <input
                 type="number"
                 placeholder="Min Price"
-                className="price-fillter"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
+                className="price-fillter"
               />
+              <span className="price-separator">—</span>
               <input
                 type="number"
                 placeholder="Max Price"
-                className="price-fillter"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
+                className="price-fillter"
               />
-
-              <button className="search-icon-btn" onClick={applyFilters}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="black"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-              </button>
             </div>
             <div className="d-flex justify-content-between my-2 fillter-warpper">
               <div className="fillters">
@@ -360,23 +348,6 @@ function CustomerDashboard() {
                 )}
               </div>
             </div>
-
-            {selectedForComparison.length > 1 && (
-              <div className="comparison-section">
-                <button
-                  className="btn btn-info me-2"
-                  onClick={() => setShowComparison(true)}
-                >
-                  Comparison Table
-                </button>
-                <button
-                  className="btn btn-danger"
-                  onClick={() => setSelectedForComparison([])}
-                >
-                  Clear Comparison
-                </button>
-              </div>
-            )}
           </div>
 
           {/* 🔹 Product Recommendation Section */}

@@ -12,9 +12,13 @@ function Navbar({ cartItemCount, firstName, surname }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { keyword, setKeyword } = useContext(SearchContext);
 
-  const handleSearch = () => {
-    if (keyword.trim() === "") return; // Prevent navigation if empty
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const inputValue = e.target.elements.searchInput.value.trim();
 
+    if (inputValue.trim() === "") return; // Prevent navigation if empty
+
+    setKeyword(inputValue);
     navigate(`/customerdashboard?search=${encodeURIComponent(keyword)}`);
   };
 
@@ -95,16 +99,19 @@ function Navbar({ cartItemCount, firstName, surname }) {
             </Link>
           </div>
           <div className="center-section">
-            <input
-              type="text"
-              placeholder="Search..."
-              className="search-bar"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-            />
-            <button className="search-btn" onClick={handleSearch}>
-              <FiSearch size={20} />
-            </button>
+            <form className="center-section" onSubmit={handleSearch}>
+              <input
+                type="text"
+                name="searchInput"
+                placeholder="Search..."
+                className="search-bar"
+                // value={keyword}
+                // onChange={(e) => setKeyword(e.target.value)}
+              />
+              <button type="submit" className="search-btn">
+                <FiSearch size={20} />
+              </button>
+            </form>
           </div>
           <div className="right-section">
             <span className="welcome-text">

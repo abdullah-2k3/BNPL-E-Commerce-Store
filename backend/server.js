@@ -4,7 +4,6 @@ import { app } from "./app.js";
 import { config } from "dotenv";
 import { connect } from "./utils/db.js";
 
-
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {

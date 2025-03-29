@@ -283,15 +283,18 @@ function VendorDashboard() {
     }
   };
 
-  const handleInventoryChange = async (productId, changeType) => {
+  const handleInventoryChange = async (productId) => {
     try {
-      const amount = inventoryChange[productId]
-        ? Number(inventoryChange[productId])
-        : 1;
-      const endpoint =
-        changeType === "increase"
-          ? `http://localhost:8000/product/increaseInventory/${productId}`
-          : `http://localhost:8000/product/decreaseInventory/${productId}`;
+      const amount = inventoryChange[productId]?.value
+        ? Number(inventoryChange[productId].value)
+        : 0; // Get the value, default to 0
+
+      if (amount < 0) {
+        alert("Inventory amount cannot be negative.");
+        return;
+      }
+
+      const endpoint = `http://localhost:8000/product/setInventory/${productId}`;
 
       const response = await axios.post(endpoint, { amount });
       const updatedProduct = response.data.product;
@@ -299,23 +302,30 @@ function VendorDashboard() {
       const updatedProducts = fullProductList.map((product) =>
         product._id === productId ? updatedProduct : product
       );
+
       setFullProductList(updatedProducts);
       setFilteredProducts(updatedProducts);
+
+      // Clear the input after applying changes
+      setInventoryChange((prev) => ({
+        ...prev,
+        [productId]: { value: "", changeType: null },
+      }));
     } catch (err) {
-      console.error(`Error ${changeType} inventory:`, err);
-      alert(`Failed to ${changeType} inventory. Please try again.`);
+      console.error("Error setting inventory:", err);
+      alert("Failed to update inventory. Please try again.");
     }
   };
 
-  useEffect(() => {
-    if (category && categoryPriceRanges[category]) {
-      setMinPrice(categoryPriceRanges[category].min);
-      setMaxPrice(categoryPriceRanges[category].max);
-    } else {
-      setMinPrice("");
-      setMaxPrice("");
-    }
-  }, [category]);
+  // useEffect(() => {
+  //   if (category && categoryPriceRanges[category]) {
+  //     setMinPrice(categoryPriceRanges[category].min);
+  //     setMaxPrice(categoryPriceRanges[category].max);
+  //   } else {
+  //     setMinPrice("");
+  //     setMaxPrice("");
+  //   }
+  // }, [category]);
 
   const renderRatingStars = (rating) => {
     return Array.from({ length: 5 }, (_, index) => (
@@ -811,8 +821,9 @@ function VendorDashboard() {
                       className="card-img-top"
                       alt={product.name}
                       style={{
-                        height: "200px",
-                        objectFit: "cover",
+                        width: "100%",
+                        height: "auto",
+                        objectFit: "contain",
                         marginBottom: "20px",
                       }}
                     />
@@ -839,38 +850,71 @@ function VendorDashboard() {
 
                 {/* Inventory adjustment section */}
                 <div className="inventory-wrapper p-3">
-                  <input
-                    type="number"
-                    value={inventoryChange[product._id] || ""}
-                    onChange={(e) => {
-                      const value = Math.max(0, parseInt(e.target.value) || 0);
-                      handleInventoryInputChange(product._id, value);
-                    }}
-                    className="form-control mb-2"
-                    min="1"
-                    placeholder="Enter amount"
-                  />
-
-                  <div className="d-flex gap-2">
+                  <div className="d-flex align-items-center gap-2">
                     <button
-                      className="btn btn-success flex-fill"
+                      className="btn border px-3"
                       onClick={(e) => {
-                        e.stopPropagation();
-                        handleInventoryChange(product._id, "increase");
+                        e.preventDefault();
+                        setInventoryChange((prev) => ({
+                          ...prev,
+                          [product._id]: {
+                            value: Math.max(
+                              0,
+                              (prev[product._id]?.value || 0) - 1
+                            ),
+                          },
+                        }));
                       }}
                     >
-                      Increase
+                      −
                     </button>
+
+                    {/* Input Field */}
+                    <input
+                      type="number"
+                      value={inventoryChange[product._id]?.value || ""}
+                      onChange={(e) => {
+                        const newValue =
+                          e.target.value === ""
+                            ? ""
+                            : Math.max(0, Number(e.target.value));
+                        setInventoryChange((prev) => ({
+                          ...prev,
+                          [product._id]: { value: newValue },
+                        }));
+                      }}
+                      className="form-control text-center"
+                      min="0"
+                      placeholder="Enter amount"
+                    />
+
+                    {/* Increase Button */}
                     <button
-                      className="btn btn-warning flex-fill"
+                      className="btn border px-3"
                       onClick={(e) => {
-                        e.stopPropagation();
-                        handleInventoryChange(product._id, "decrease");
+                        e.preventDefault();
+                        setInventoryChange((prev) => ({
+                          ...prev,
+                          [product._id]: {
+                            value: (prev[product._id]?.value || 0) + 1,
+                          },
+                        }));
                       }}
                     >
-                      Decrease
+                      +
                     </button>
                   </div>
+
+                  {/* Apply Button */}
+                  <button
+                    className="btn btn-secondary w-100 mt-2"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleInventoryChange(product._id);
+                    }}
+                  >
+                    Apply
+                  </button>
                 </div>
 
                 {/* Product action buttons */}
